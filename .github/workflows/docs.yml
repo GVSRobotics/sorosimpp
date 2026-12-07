@@ -48,8 +48,10 @@ jobs:
         with:
           path: docs/_build/html
 
+  # Only the public repository publishes the site; a copy of this file elsewhere
+  # (the development repository) builds the docs but never deploys them.
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.repository == 'GVSRobotics/sorosimpp'
     needs: build
     runs-on: ubuntu-latest
     permissions:
