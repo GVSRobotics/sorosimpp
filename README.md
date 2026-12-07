@@ -12,8 +12,8 @@
 </p>
 
 <p align="center">
-  <a href="docs/tutorials/index.md">Tutorials</a> &nbsp;·&nbsp;
-  <a href="docs/index.md">Documentation</a> &nbsp;·&nbsp;
+  <a href="https://gvsrobotics.github.io/sorosimpp/tutorials/">Tutorials</a> &nbsp;·&nbsp;
+  <a href="https://gvsrobotics.github.io/sorosimpp/">Documentation</a> &nbsp;·&nbsp;
   <a href="examples">Examples</a> &nbsp;·&nbsp;
   <a href="python/README.md">Python</a> &nbsp;·&nbsp;
   <a href="#authors-and-citation">Citation</a>
@@ -74,7 +74,7 @@ More in [examples/](examples) and the [tutorials](docs/tutorials/index.md).
 | [Conventions](docs/conventions.md) | frames, units, strain order, signs |
 | [HURDF specification](docs/hurdf_spec.md) | every element of robot and world files |
 | [Theory and algorithms](docs/theory.md) | the equations and the functions that evaluate them |
-| [Known limitations](docs/limitations.md), [roadmap](docs/roadmap.md) | |
+| [Known limitations](docs/limitations.md) | |
 | [All pages](docs/index.md) | |
 
 ## Supported platforms
@@ -82,8 +82,8 @@ More in [examples/](examples) and the [tutorials](docs/tutorials/index.md).
 | Platform | Engine and tests | Viewer |
 |---|---|---|
 | Windows x64 (Visual Studio 2022 or newer) | tested | tested |
-| Ubuntu x86-64 (GCC) | built and tested in CI | not tested yet |
-| macOS (Apple silicon) | on request in CI, not verified yet | not tested yet |
+| Ubuntu x86-64 (GCC) | built and tested in CI | tested |
+| macOS (Apple silicon) | tested |  tested |
 
 ## Build
 

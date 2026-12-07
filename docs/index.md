@@ -27,7 +27,6 @@ theory
 length_control
 joint_limits
 limitations
-roadmap
 ```
 
 ```{toctree}
