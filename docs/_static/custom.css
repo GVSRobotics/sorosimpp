@@ -33,3 +33,15 @@ article table.docutils {
   box-shadow: none;
   border: 1px solid var(--color-background-border);
 }
+
+/* "View on GitHub" button on the home page */
+a.github-button {
+  display: inline-block;
+  padding: 0.45rem 1rem;
+  border-radius: 6px;
+  background: var(--color-brand-primary);
+  color: var(--color-background-primary) !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+a.github-button:hover { opacity: 0.85; }

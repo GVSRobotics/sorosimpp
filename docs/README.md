@@ -2,6 +2,8 @@
 
 <p class="lead">A C++ engine for simulating and analyzing rigid-soft robots with the Geometric Variable Strain (GVS) model.</p>
 
+<p><a class="github-button" href="https://github.com/GVSRobotics/sorosimpp">View on GitHub</a></p>
+
 ![Baxter sweeping a soft rod across a table](images/hero.gif)
 
 Each soft link is a Cosserat rod whose strain is discretized on a chosen basis, and rigid and
