@@ -75,7 +75,7 @@ More in [examples/](examples) and the [tutorials](docs/tutorials/index.md).
 | [HURDF specification](docs/hurdf_spec.md) | every element of robot and world files |
 | [Theory and algorithms](docs/theory.md) | the equations and the functions that evaluate them |
 | [Known limitations](docs/limitations.md) | |
-| [All pages](docs/index.md) | |
+
 
 ## Supported platforms
 
