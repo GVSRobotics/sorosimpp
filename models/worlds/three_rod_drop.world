@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<!--
+  Three free Kirchhoff rods released together from staggered heights: midpoints
+  at (0, 0, 0.25 / 0.5 / 0.75), each tilted Ry(0.6) Rx(0.1) Rz(-0.07) off its
+  axis and turned 120 deg about world z from the last, so they reach the floor
+  at different times. Rod-vs-floor and rod-vs-rod contact.
+-->
+<sdf version="1.9">
+  <world name="three_rod_drop">
+    <physics name="default" type="sorosimpp">
+      <max_step_size>0.002</max_step_size>
+      <contact_margin>0.05</contact_margin>
+      <icf><max_iterations>60</max_iterations></icf>
+    </physics>
+    <surface>
+      <contact>
+        <model>hunt_crossley</model>
+        <exponent>1.5</exponent>
+        <stiffness>1.0e5</stiffness>
+        <dissipation>150</dissipation>
+      </contact>
+      <friction><coefficient>0.7</coefficient><rolling>5.0e-3</rolling><spinning>2.0e-3</spinning></friction>
+    </surface>
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane><normal>0 0 1</normal></plane>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <include>
+      <uri>../robots/kirchhoff_rod/kirchhoff_rod.urdf</uri>
+      <name>rod1</name>
+      <pose>-0.27653794091759953 0.023487780745884437 0.44204515455664983 0.051951434171242566 0.60531687757290853 -0.084731750768220662</pose>
+      <base>floating</base>
+    </include>
+    <include>
+      <uri>../robots/kirchhoff_rod/kirchhoff_rod.urdf</uri>
+      <name>rod2</name>
+      <pose>0.11792795565434479 -0.25123277231782365 0.69204515455664983 0.051951434171242566 0.60531687757290853 2.0096633516249747</pose>
+      <base>floating</base>
+    </include>
+    <include>
+      <uri>../robots/kirchhoff_rod/kirchhoff_rod.urdf</uri>
+      <name>rod3</name>
+      <pose>0.15860998526325482 0.22774499157193909 0.94204515455664983 0.051951434171242566 0.60531687757290853 -2.1791268531614167</pose>
+      <base>floating</base>
+    </include>
+  </world>
+</sdf>

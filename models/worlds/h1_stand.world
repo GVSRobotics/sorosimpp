@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<!--
+  Unitree H1 humanoid (its public URDF, unmodified: package h1_description from
+  unitreerobotics/unitree_ros, BSD-3-Clause, downloaded on first use into the
+  user asset cache) standing on a floor. Its feet are box collision shapes;
+  the pelvis starts 5 mm above where the soles touch the floor in the standing
+  pose (soles 1.026 m below the pelvis).
+-->
+<sdf version="1.9">
+  <world name="h1_stand">
+    <physics name="default" type="sorosimpp">
+      <max_step_size>0.002</max_step_size>
+      <contact_margin>0.05</contact_margin>
+      <icf><max_iterations>60</max_iterations></icf>
+    </physics>
+    <!-- 59 kg on two feet: k = 1e6 gives sub-millimetre penetration, c = 2000
+       a well-damped landing. -->
+    <surface>
+      <contact><model>kelvin_voigt</model><stiffness>1.0e6</stiffness><damping>2000</damping></contact>
+      <friction>
+        <coefficient>0.8</coefficient>
+        <stiction_velocity>1.0e-3</stiction_velocity>
+        <rolling>5.0e-3</rolling>
+        <spinning>3.0e-3</spinning>
+      </friction>
+    </surface>
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane><normal>0 0 1</normal></plane>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <!-- Only the feet touch anything; no self-collision pairs. -->
+    <include>
+      <uri>package://h1_description/urdf/h1.urdf</uri>
+      <name>h1</name>
+      <pose>0 0 1.031 0 0 0</pose>
+      <base>floating</base>
+      <self_collide>false</self_collide>
+    </include>
+    <!-- Every joint follows a commanded trajectory; the pelvis is passive. -->
+    <joint_control>
+      <motion joint="h1/left_hip_yaw_joint"/>
+      <motion joint="h1/left_hip_roll_joint"/>
+      <motion joint="h1/left_hip_pitch_joint"/>
+      <motion joint="h1/left_knee_joint"/>
+      <motion joint="h1/left_ankle_joint"/>
+      <motion joint="h1/right_hip_yaw_joint"/>
+      <motion joint="h1/right_hip_roll_joint"/>
+      <motion joint="h1/right_hip_pitch_joint"/>
+      <motion joint="h1/right_knee_joint"/>
+      <motion joint="h1/right_ankle_joint"/>
+      <motion joint="h1/torso_joint"/>
+      <motion joint="h1/left_shoulder_pitch_joint"/>
+      <motion joint="h1/left_shoulder_roll_joint"/>
+      <motion joint="h1/left_shoulder_yaw_joint"/>
+      <motion joint="h1/left_elbow_joint"/>
+      <motion joint="h1/right_shoulder_pitch_joint"/>
+      <motion joint="h1/right_shoulder_roll_joint"/>
+      <motion joint="h1/right_shoulder_yaw_joint"/>
+      <motion joint="h1/right_elbow_joint"/>
+    </joint_control>
+  </world>
+</sdf>

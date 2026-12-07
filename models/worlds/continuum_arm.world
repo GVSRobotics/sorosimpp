@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!-- The two-section continuum_arm hanging under gravity; no contact. -->
+<sdf version="1.9">
+  <world name="continuum_arm">
+    <physics name="default" type="sorosimpp">
+      <max_step_size>0.001</max_step_size>
+      <integrator>imex</integrator>
+    </physics>
+    <include>
+      <uri>../robots/continuum_arm/continuum_arm.urdf</uri>
+      <name>arm</name>
+      <pose>0 0 1.2 0 0 0</pose>
+    </include>
+  </world>
+</sdf>

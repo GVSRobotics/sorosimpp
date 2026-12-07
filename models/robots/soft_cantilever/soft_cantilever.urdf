@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!-- Cantilever: clamped at the base, straight along world +x at q=0, released
+     under gravity. Torsion, both bendings and stretch; no shear. -->
+<robot name="soft_cantilever">
+  <link name="base"/>
+  <joint name="clamp" type="fixed"><parent link="base"/><child link="rod"/></joint>
+  <link name="rod"><hurdf><deformable>
+    <geometry length="0.5" radius="0.01"/>
+    <material youngs_modulus="5e5" poissons_ratio="0.49" density="1000" damping="2000"/>
+    <discretization basis="legendre" quadrature_points="10">
+      <orders twist="8" bend_y="8" bend_z="8" stretch="8" shear_y="8" shear_z="8"/>
+    </discretization>
+    <collision points="64"/>
+  </deformable></hurdf></link>
+</robot>

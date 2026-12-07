@@ -1,0 +1,27 @@
+# XML for the API pages (docs/api, with Breathe). Run by docs/conf.py from this folder.
+PROJECT_NAME           = SoRoSim++
+OUTPUT_DIRECTORY       = _build/doxygen
+INPUT                  = ../include/sorosimpp
+EXCLUDE                = ../include/sorosimpp/viz
+FILE_PATTERNS          = *.hpp
+RECURSIVE              = YES
+FILTER_PATTERNS        = *.hpp="python doxygen_filter.py"
+STRIP_FROM_PATH        = ../include
+STRIP_FROM_INC_PATH    = ../include
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+GENERATE_XML           = YES
+XML_PROGRAMLISTING     = NO
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+JAVADOC_AUTOBRIEF      = NO
+MULTILINE_CPP_IS_BRIEF = NO
+MARKDOWN_SUPPORT       = NO
+AUTOLINK_SUPPORT       = NO
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+PREDEFINED             = EIGEN_MAKE_ALIGNED_OPERATOR_NEW=
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_DOC_ERROR      = YES
+WARN_LOGFILE           = _build/doxygen_warnings.txt

@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<!--
+  Two-section continuum arm, HURDF (docs/hurdf_spec.md): two 0.5 m soft sections in series
+  with six tendons, hanging down (-z). Tendons 1 to 3 (0, 120, 240 deg) run through both
+  sections to the tip: the same input in both links. Tendons 4 to 6 (60, 180, 300 deg) end
+  at the tip of the first section.
+-->
+<robot name="continuum_arm">
+
+  <!-- Massless ground frame (a deformable link cannot be the root). -->
+  <link name="base"/>
+
+  <link name="section_1">
+    <hurdf>
+      <deformable>
+        <geometry length="0.5" radius="0.025"/>
+        <material youngs_modulus="1.0e6" poissons_ratio="0.5" density="1.0e3" damping="1.0e4"/>
+        <discretization basis="legendre" num_elements="1" quadrature_points="5">
+          <orders twist="1" bend_y="2" bend_z="2" stretch="0" shear_y="-1" shear_z="-1"/>
+        </discretization>
+        <actuation>
+          <actuator type="constant" input="tendon_1" radius="0.02" angle="0"/>
+          <actuator type="constant" input="tendon_2" radius="0.02" angle="120"/>
+          <actuator type="constant" input="tendon_3" radius="0.02" angle="240"/>
+          <actuator type="constant" input="tendon_4" radius="0.02" angle="60"/>
+          <actuator type="constant" input="tendon_5" radius="0.02" angle="180"/>
+          <actuator type="constant" input="tendon_6" radius="0.02" angle="300"/>
+        </actuation>
+      </deformable>
+    </hurdf>
+  </link>
+
+  <link name="section_2">
+    <hurdf>
+      <deformable>
+        <geometry length="0.5" radius="0.025"/>
+        <material youngs_modulus="1.0e6" poissons_ratio="0.5" density="1.0e3" damping="1.0e4"/>
+        <discretization basis="legendre" num_elements="1" quadrature_points="5">
+          <orders twist="1" bend_y="2" bend_z="2" stretch="0" shear_y="-1" shear_z="-1"/>
+        </discretization>
+        <actuation>
+          <actuator type="constant" input="tendon_1" radius="0.02" angle="0"/>
+          <actuator type="constant" input="tendon_2" radius="0.02" angle="120"/>
+          <actuator type="constant" input="tendon_3" radius="0.02" angle="240"/>
+        </actuation>
+      </deformable>
+    </hurdf>
+  </link>
+
+  <joint name="mount_1" type="fixed">
+    <parent link="base"/>
+    <child link="section_1"/>
+    <origin xyz="0 0 0" rpy="0 1.5707963267948966 0"/>
+  </joint>
+  <joint name="mount_2" type="fixed">
+    <parent link="section_1"/>
+    <child link="section_2"/>
+  </joint>
+</robot>

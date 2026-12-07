@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Contact scene: Franka Research 3 (expanded from Franka's franka_description,
+  Apache-2.0; no collision shapes here) carrying a tendon-driven continuum
+  robot (TDCR) with spacer disks on its actuation unit (108.27 mm long, drawn as a cylinder).
+  Parameters:
+    TDCR: 0.25 m Mold Star 30 silicone rod (E ~ 0.66 MPa, the 100 % modulus; density 1160 kg/m^3),
+    diameter 25 mm at the base to 10 mm at the tip. 15 white rings, 2 mm thick (along x) and 3 mm
+    wide (radially): ring 0 clamped at X = 0, ring 1 centred at X = 19.5 mm, then every 17.7 mm
+    (ring 14 at 249.6 mm). Three tendons at 120 deg (tendon 1 on +y) through holes at r(X) + 1.5 mm
+    in every ring, ending at ring 14: straight-line cables, length-controlled and unilateral.
+  Collision: one frame per ring with two collision geometries (its rod cell and its disk); nothing on the arm.
+-->
+<robot name="fr3_tdcr">
+  <link name="base"/>
+  <joint name="fr3_base_joint" type="fixed">
+    <parent link="base"/>
+    <child link="fr3_link0"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="fr3_link0">
+    <visual>
+      <geometry><mesh filename="package://fr3_meshes/visual/link0.dae"/></geometry>
+    </visual>
+    <inertial>
+      <origin xyz="-0.0172 0.0004 0.0745" rpy="0 0 0"/>
+      <mass value="2.3966"/>
+      <inertia ixx="0.009" ixy="0.0" ixz="0.002" iyy="0.0115" iyz="0.0" izz="0.0085"/>
+    </inertial>
+  </link>
+  <link name="fr3_link1">
+    <visual>
+      <geometry><mesh filename="package://fr3_meshes/visual/link1.dae"/></geometry>
+    </visual>
+    <inertial>
+      <origin xyz="0.0000004128 -0.0181251324 -0.0386035970" rpy="0 0 0"/>
+      <mass value="2.9274653454"/>
+      <inertia ixx="0.023927316485107913" ixy="1.3317903455714081e-05" ixz="-0.00011404774918616684" iyy="0.0224821613275756" iyz="-0.0019950320628240115" izz="0.006350098258530016"/>
+    </inertial>
+  </link>
+  <joint name="fr3_joint1" type="revolute">
+    <origin xyz="0.0 0.0 0.333" rpy="0.0 0.0 0.0"/>
+    <parent link="fr3_link0"/>
+    <child link="fr3_link1"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.9007" upper="2.9007" effort="87.0" velocity="2.62"/>
+  </joint>
+  <link name="fr3_link2">
+    <visual>
+      <geometry><mesh filename="package://fr3_meshes/visual/link2.dae"/></geometry>
+    </visual>
+    <inertial>
+      <origin xyz="0.0031828864 -0.0743221644 0.0088146084" rpy="0 0 0"/>
+      <mass value="2.9355370338"/>
+      <inertia ixx="0.041938946257609425" ixy="0.00020257331521090626" ixz="0.004077784227179924" iyy="0.02514514885014724" iyz="-0.0042252158006570156" izz="0.06170214472888839"/>
+    </inertial>
+  </link>
+  <joint name="fr3_joint2" type="revolute">
+    <origin xyz="0.0 0.0 0.0" rpy="-1.570796326794897 0.0 0.0"/>
+    <parent link="fr3_link1"/>
+    <child link="fr3_link2"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.8361" upper="1.8361" effort="87.0" velocity="2.62"/>
+  </joint>
+  <link name="fr3_link3">
+    <visual>
+      <geometry><mesh filename="package://fr3_meshes/visual/link3.dae"/></geometry>
+    </visual>
+    <inertial>
+      <origin xyz="0.0407015686 -0.0048200565 -0.0289730823" rpy="0 0 0"/>
+      <mass value="2.2449013699"/>
+      <inertia ixx="0.02410142547240885" ixy="0.002404694559042109" ixz="-0.002856269270114313" iyy="0.01974053266708178" iyz="-0.002104212683891874" izz="0.019044494482244823"/>
+    </inertial>
+  </link>
+  <joint name="fr3_joint3" type="revolute">
+    <origin xyz="0.0 -0.316 0.0" rpy="1.570796326794897 0.0 0.0"/>
+    <parent link="fr3_link2"/>
+    <child link="fr3_link3"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.9007" upper="2.9007" effort="87.0" velocity="2.62"/>
+  </joint>
+  <link name="fr3_link4">
+    <visual>
+      <geometry><mesh filename="package://fr3_meshes/visual/link4.dae"/></geometry>
+    </visual>
+    <inertial>
+      <origin xyz="-0.0459100965 0.0630492960 -0.0085187868" rpy="0 0 0"/>
+      <mass value="2.6155955791"/>
+      <inertia ixx="0.03452998321913202" ixy="0.01322552265982813" ixz="0.01015142998484113" iyy="0.028881621933049058" iyz="-0.0009762833870704552" izz="0.04125471171146641"/>
+    </inertial>
+  </link>
+  <joint name="fr3_joint4" type="revolute">
+    <origin xyz="0.0825 0.0 0.0" rpy="1.570796326794897 0.0 0.0"/>
+    <parent link="fr3_link3"/>
+    <child link="fr3_link4"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.077" upper="-0.1169" effort="87.0" velocity="2.62"/>
+  </joint>
+  <link name="fr3_link5">
+    <visual>
+      <geometry><mesh filename="package://fr3_meshes/visual/link5.dae"/></geometry>
+    </visual>
+    <inertial>
+      <origin xyz="-0.0016039605 0.0292536262 -0.0972965990" rpy="0 0 0"/>
+      <mass value="2.3271207594"/>
+      <inertia ixx="0.051610278463662895" ixy="-0.005715173387783472" ixz="-0.0035673167625872135" iyy="0.04787729713371481" iyz="0.010673985108535986" izz="0.016423625579357254"/>
+    </inertial>
+  </link>
+  <joint name="fr3_joint5" type="revolute">
+    <origin xyz="-0.0825 0.384 0.0" rpy="-1.570796326794897 0.0 0.0"/>
+    <parent link="fr3_link4"/>
+    <child link="fr3_link5"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.8763" upper="2.8763" effort="12.0" velocity="5.26"/>
+  </joint>
+  <link name="fr3_link6">
+    <visual>
+      <geometry><mesh filename="package://fr3_meshes/visual/link6.dae"/></geometry>
+    </visual>
+    <inertial>
+      <origin xyz="0.0597131221 -0.0410294666 -0.0101692726" rpy="0 0 0"/>
+      <mass value="1.8170376524"/>
+      <inertia ixx="0.005412333594383447" ixy="0.006193456360285834" ixz="0.0014219289306117652" iyy="0.014058329545509979" iyz="-0.0013140753741120031" izz="0.016080817924212554"/>
+    </inertial>
+  </link>
+  <joint name="fr3_joint6" type="revolute">
+    <origin xyz="0.0 0.0 0.0" rpy="1.570796326794897 0.0 0.0"/>
+    <parent link="fr3_link5"/>
+    <child link="fr3_link6"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0.4398" upper="4.6216" effort="12.0" velocity="4.18"/>
+  </joint>
+  <link name="fr3_link7">
+    <visual>
+      <geometry><mesh filename="package://fr3_meshes/visual/link7.dae"/></geometry>
+    </visual>
+    <inertial>
+      <origin xyz="0.0045225817 0.0086261921 -0.0161633251" rpy="0 0 0"/>
+      <mass value="0.6271432862"/>
+      <inertia ixx="0.00021092389150104718" ixy="-2.433299114461931e-05" ixz="4.564480393778983e-05" iyy="0.00017718568002411474" iyz="8.744070223226438e-05" izz="5.993190599659971e-05"/>
+    </inertial>
+  </link>
+  <joint name="fr3_joint7" type="revolute">
+    <origin xyz="0.088 0.0 0.0" rpy="1.570796326794897 0.0 0.0"/>
+    <parent link="fr3_link6"/>
+    <child link="fr3_link7"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.0508" upper="3.0508" effort="12.0" velocity="5.26"/>
+  </joint>
+  <link name="fr3_link8"/>
+  <joint name="fr3_joint8" type="fixed">
+    <origin xyz="0.0 0.0 0.107" rpy="0.0 0.0 0.0"/>
+    <parent link="fr3_link7"/>
+    <child link="fr3_link8"/>
+  </joint>
+
+  <!-- Actuation unit between the flange and the TDCR base. -->
+  <link name="spacer">
+    <visual>
+      <origin xyz="0 0 0.054135"/>
+      <geometry><cylinder radius="0.035" length="0.10827"/></geometry>
+      <material name="unit"><color rgba="0.75 0.76 0.78 1"/></material>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0.054135"/>
+      <mass value="0.3"/>
+      <inertia ixx="0.000532479" ixy="0" ixz="0" iyy="0.000532479" iyz="0" izz="0.000478838"/>
+    </inertial>
+  </link>
+  <joint name="spacer_joint" type="fixed">
+    <parent link="fr3_link8"/>
+    <child link="spacer"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="tdcr">
+    <hurdf>
+      <deformable>
+        <geometry length="0.25" radius="0.0125" radius_tip="0.005"/>
+        <material youngs_modulus="6.6e5" poissons_ratio="0.5" density="1160" damping="1000"/>
+        <discretization basis="legendre" num_elements="1" quadrature_points="8">
+          <orders twist="2" bend_y="4" bend_z="4" stretch="2" shear_y="-1" shear_z="-1"/>
+        </discretization>
+        <spacer_disks X="0.0000 0.0195 0.0372 0.0549 0.0726 0.0903 0.1080 0.1257 0.1434 0.1611 0.1788 0.1965 0.2142 0.2319 0.2496" thickness="0.002" width="0.003" rgba="0.96 0.96 0.96 1"/>
+        <actuation>
+          <actuator type="straight" name="tendon_1" control="length" unilateral="true">
+            <point X="0.0000" xyz="0 0.014000 0.000000"/>
+            <point X="0.0195" xyz="0 0.013415 0.000000"/>
+            <point X="0.0372" xyz="0 0.012884 0.000000"/>
+            <point X="0.0549" xyz="0 0.012353 0.000000"/>
+            <point X="0.0726" xyz="0 0.011822 0.000000"/>
+            <point X="0.0903" xyz="0 0.011291 0.000000"/>
+            <point X="0.1080" xyz="0 0.010760 0.000000"/>
+            <point X="0.1257" xyz="0 0.010229 0.000000"/>
+            <point X="0.1434" xyz="0 0.009698 0.000000"/>
+            <point X="0.1611" xyz="0 0.009167 0.000000"/>
+            <point X="0.1788" xyz="0 0.008636 0.000000"/>
+            <point X="0.1965" xyz="0 0.008105 0.000000"/>
+            <point X="0.2142" xyz="0 0.007574 0.000000"/>
+            <point X="0.2319" xyz="0 0.007043 0.000000"/>
+            <point X="0.2496" xyz="0 0.006512 0.000000"/>
+          </actuator>
+          <actuator type="straight" name="tendon_2" control="length" unilateral="true">
+            <point X="0.0000" xyz="0 -0.007000 0.012124"/>
+            <point X="0.0195" xyz="0 -0.006707 0.011618"/>
+            <point X="0.0372" xyz="0 -0.006442 0.011158"/>
+            <point X="0.0549" xyz="0 -0.006176 0.010698"/>
+            <point X="0.0726" xyz="0 -0.005911 0.010238"/>
+            <point X="0.0903" xyz="0 -0.005645 0.009778"/>
+            <point X="0.1080" xyz="0 -0.005380 0.009318"/>
+            <point X="0.1257" xyz="0 -0.005114 0.008859"/>
+            <point X="0.1434" xyz="0 -0.004849 0.008399"/>
+            <point X="0.1611" xyz="0 -0.004583 0.007939"/>
+            <point X="0.1788" xyz="0 -0.004318 0.007479"/>
+            <point X="0.1965" xyz="0 -0.004052 0.007019"/>
+            <point X="0.2142" xyz="0 -0.003787 0.006559"/>
+            <point X="0.2319" xyz="0 -0.003521 0.006099"/>
+            <point X="0.2496" xyz="0 -0.003256 0.005640"/>
+          </actuator>
+          <actuator type="straight" name="tendon_3" control="length" unilateral="true">
+            <point X="0.0000" xyz="0 -0.007000 -0.012124"/>
+            <point X="0.0195" xyz="0 -0.006708 -0.011618"/>
+            <point X="0.0372" xyz="0 -0.006442 -0.011158"/>
+            <point X="0.0549" xyz="0 -0.006177 -0.010698"/>
+            <point X="0.0726" xyz="0 -0.005911 -0.010238"/>
+            <point X="0.0903" xyz="0 -0.005646 -0.009778"/>
+            <point X="0.1080" xyz="0 -0.005380 -0.009318"/>
+            <point X="0.1257" xyz="0 -0.005115 -0.008859"/>
+            <point X="0.1434" xyz="0 -0.004849 -0.008399"/>
+            <point X="0.1611" xyz="0 -0.004584 -0.007939"/>
+            <point X="0.1788" xyz="0 -0.004318 -0.007479"/>
+            <point X="0.1965" xyz="0 -0.004053 -0.007019"/>
+            <point X="0.2142" xyz="0 -0.003787 -0.006559"/>
+            <point X="0.2319" xyz="0 -0.003522 -0.006099"/>
+            <point X="0.2496" xyz="0 -0.003256 -0.005640"/>
+          </actuator>
+        </actuation>
+        <collision points="disks"/>
+      </deformable>
+    </hurdf>
+  </link>
+  <!-- The rod's x axis along the flange z axis (pointing away from the arm); its y axis = the flange y. -->
+  <joint name="tdcr_mount" type="fixed">
+    <parent link="spacer"/>
+    <child link="tdcr"/>
+    <origin xyz="0 0 0.10827" rpy="0 -1.5707963267948966 0"/>
+  </joint>
+</robot>

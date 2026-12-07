@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!--
+  The planar four-bar turned upright (its plane vertical), its crank (joint1)
+  commanded. Collision shapes but no contact pairs (no environment, no self-collision):
+  every step has equality rows only, the closure solved directly on the free dof.
+-->
+<sdf version="1.9">
+  <world name="closed_chain_crank">
+    <physics name="default" type="sorosimpp"><max_step_size>0.001</max_step_size></physics>
+    <include>
+      <uri>../../models/robots/four_bar/four_bar.urdf</uri>
+      <name>chain</name>
+      <pose>0 0 0 1.5707963267948966 0 0</pose>
+      <self_collide>false</self_collide>
+      <joint_limits>false</joint_limits>
+    </include>
+    <joint_control>
+      <motion joint="chain/joint1"/>
+    </joint_control>
+  </world>
+</sdf>

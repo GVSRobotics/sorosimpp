@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "If you use SoRoSim++, please cite the software and the papers below."
+title: "SoRoSim++"
+type: software
+version: 0.1.0
+license: BSD-3-Clause
+repository-code: "https://github.com/GVSRobotics/sorosimpp"
+abstract: "A C++ engine for rigid-soft robots based on the Geometric Variable Strain approach."
+authors:
+  - {given-names: Anup Teejo, family-names: Mathew}
+  - {given-names: Anees, family-names: Peringal}
+  - {given-names: Daniele, family-names: Caradonna}
+  - {given-names: Fathinah Asma, family-names: Izzati}
+  - {given-names: Mohammed, family-names: Tarnini}
+  - {given-names: Federico, family-names: Renda}
+references:
+  - type: article
+    title: "Reduced order modeling of hybrid soft-rigid robots using global, local, and state-dependent strain parameterization"
+    authors:
+      - {given-names: Anup Teejo, family-names: Mathew}
+      - {given-names: Daniel, family-names: Feliu-Talegon}
+      - {given-names: Abdulaziz Y, family-names: Alkayas}
+      - {given-names: Frederic, family-names: Boyer}
+      - {given-names: Federico, family-names: Renda}
+    journal: "The International Journal of Robotics Research"
+    volume: 44
+    issue: 1
+    start: 129
+    end: 154
+    year: 2025
+    doi: 10.1177/02783649241262333
+  - type: article
+    title: "Analytical derivatives of strain-based dynamic model for hybrid soft-rigid robots"
+    authors:
+      - {given-names: Anup Teejo, family-names: Mathew}
+      - {given-names: Frederic, family-names: Boyer}
+      - {given-names: Vincent, family-names: Lebastard}
+      - {given-names: Federico, family-names: Renda}
+    journal: "The International Journal of Robotics Research"
+    volume: 45
+    issue: 1
+    start: 128
+    end: 158
+    year: 2026
+    doi: 10.1177/02783649251346209

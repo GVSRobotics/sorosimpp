@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!-- L=1 m, diameter=0.075 m. One diameter clear gap: pivot separation 0.15 m. -->
+<sdf version="1.9">
+  <world name="pendulum_impacts">
+    <physics name="default" type="sorosimpp">
+      <max_step_size>0.001</max_step_size>
+      <formulation>ncp</formulation>
+      <contact_margin>0.01</contact_margin>
+      <speculative_margin>0.001</speculative_margin>
+      <admm><max_iterations>2000</max_iterations><anderson>8</anderson><tolerance>1e-8</tolerance><restitution>1</restitution></admm>
+    </physics>
+    <surface>
+      <contact><model>kelvin_voigt</model><stiffness>1e6</stiffness><damping>0</damping></contact>
+      <friction><coefficient>0</coefficient><rolling>0</rolling><spinning>0</spinning></friction>
+    </surface>
+    <include>
+      <uri>../robots/soft_pendulum/soft_pendulum.urdf</uri>
+      <name>left</name>
+      <pose>0 0 1.2 0 0 0</pose>
+      <self_collide>false</self_collide>
+    </include>
+    <include>
+      <uri>../robots/soft_pendulum/soft_pendulum.urdf</uri>
+      <name>right</name>
+      <pose>0.15 0 1.2 0 0 0</pose>
+      <self_collide>false</self_collide>
+    </include>
+  </world>
+</sdf>

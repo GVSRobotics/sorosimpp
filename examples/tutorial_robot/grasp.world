@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!-- The finger above a ball on a small table. -->
+<sdf version="1.9">
+  <world name="grasp">
+    <physics name="default" type="sorosimpp">
+      <max_step_size>0.001</max_step_size>
+      <formulation>ncp</formulation>
+    </physics>
+    <surface>
+      <friction><coefficient>0.8</coefficient></friction>
+    </surface>
+    <model name="table">
+      <static>true</static>
+      <pose>0 0 0.215 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.1 0.1 0.04</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.1 0.1 0.04</size></box></geometry></visual>
+      </link>
+    </model>
+    <include>
+      <uri>step3_gripper.urdf</uri>
+      <name>finger</name>
+    </include>
+    <include>
+      <uri>ball.urdf</uri>
+      <name>ball</name>
+      <pose>0 0 0.253 0 0 0</pose>
+      <base>floating</base>
+    </include>
+  </world>
+</sdf>

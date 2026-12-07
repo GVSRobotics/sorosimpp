@@ -1,0 +1,30 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "builtin-baseline": "504152f3f2a9fc3290c4214d05ff641be2c9b4c1",
+  "dependencies": [
+    "assimp",
+    "boost-asio",
+    "boost-core",
+    "boost-filesystem",
+    "boost-iostreams",
+    "boost-math",
+    "boost-property-tree",
+    "boost-serialization",
+    "eigen3",
+    "qhull"
+  ],
+  "features": {
+    "viewer": {
+      "description": "The OpenGL viewer and sorosimulate",
+      "dependencies": [
+        "glad",
+        "glfw3",
+        {
+          "name": "imgui",
+          "default-features": false,
+          "features": ["docking-experimental", "glfw-binding", "opengl3-binding"]
+        }
+      ]
+    }
+  }
+}

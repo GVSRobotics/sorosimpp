@@ -1,0 +1,165 @@
+<?xml version="1.0" ?>
+<!--
+  four_bar.urdf: a planar 3-link closed kinematic chain (a classic
+  4-bar linkage). link1's base and link3's tip are both pinned to "world", at two
+  offsets 0.5 m apart, closing the loop world -> link1 -> link2 -> link3 -> world.
+
+  The tree is world -> link1 -> link2 -> link3 -> link3_tip (link3's true
+  endpoint, 0.3354101966 m along its local +x: link3's own frame sits at its
+  base) plus a massless marker "closure_frame" on world, placed where link3_tip
+  is at q = 0, so the reference pose is loop-consistent. The <loop>
+  "closure" pins link3_tip to closure_frame. Every joint rotates about local z
+  and every link lies in the z = 0 plane, so the closure leaves the rotations
+  and z translation free (free="1 1 1 0 0 1"): constraining those
+  too would make the closure rows redundant.
+
+  Geometry (planar, in the world XY plane, all 3 joints about +z):
+    ground anchor A (joint1)      = (-0.25,  0.00, 0)
+    joint2  (link1 tip)           = (-0.10,  0.30, 0)   L1 = 0.3354101966 m
+    joint3  (link2 tip)           = ( 0.10,  0.30, 0)   L2 = 0.2000 m
+    ground anchor B (link3_tip)   = ( 0.25,  0.00, 0)   L3 = 0.3354101966 m
+  i.e. an isosceles-trapezoid 4-bar with a 0.5 m ground link. All three joints
+  are passive; a loader option can make one of them motion-controlled.
+-->
+<robot name="four_bar">
+
+  <material name="steel_blue"><color rgba="0.27 0.45 0.77 1.0"/></material>
+  <material name="marker_red"><color rgba="0.85 0.15 0.15 1.0"/></material>
+
+  <!-- Ground / fixed frame. No <inertial>: massless and fixed. -->
+  <link name="world">
+  </link>
+
+  <!-- ===================== link1: ground anchor A -> joint2, length 0.3354101966 m ===================== -->
+  <link name="link1">
+    <visual>
+      <origin rpy="0 0 0" xyz="0.1677 0 0"/>
+      <geometry><box size="0.3354101966 0.04 0.02"/></geometry>
+      <material name="steel_blue"/>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0.1677 0 0"/>
+      <geometry><box size="0.3354101966 0.04 0.02"/></geometry>
+    </collision>
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.1677 0 0"/>
+      <mass value="0.671"/>
+      <inertia ixx="0.000112" ixy="0.0" ixz="0.0" iyy="0.006313" iyz="0.0" izz="0.006380"/>
+    </inertial>
+  </link>
+
+  <joint name="joint1" type="revolute">
+    <!-- Ground anchor A, pre-rotated so link1's local +X already points at
+         joint2 (world direction atan2(0.3, 0.15) = 1.1071487178 rad); q=0 is
+         this file's loop-consistent reference pose (see header comment). -->
+    <origin rpy="0 0 1.1071487178" xyz="-0.25 0 0"/>
+    <axis xyz="0 0 1"/>
+    <parent link="world"/>
+    <child link="link1"/>
+    <limit effort="50.0" lower="-3.14159265" upper="3.14159265" velocity="2.0"/>
+    <dynamics damping="0.05" friction="0.0"/>
+    <hurdf control="passive"/>
+  </joint>
+
+  <!-- ===================== link2: joint2 -> joint3, length 0.2000 m ===================== -->
+  <link name="link2">
+    <visual>
+      <origin rpy="0 0 0" xyz="0.1 0 0"/>
+      <geometry><box size="0.2 0.04 0.02"/></geometry>
+      <material name="steel_blue"/>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0.1 0 0"/>
+      <geometry><box size="0.2 0.04 0.02"/></geometry>
+    </collision>
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.1 0 0"/>
+      <mass value="0.4"/>
+      <inertia ixx="0.000067" ixy="0.0" ixz="0.0" iyy="0.001347" iyz="0.0" izz="0.001387"/>
+    </inertial>
+  </link>
+
+  <joint name="joint2" type="revolute">
+    <!-- At link1's own tip; -1.1071487178 rad brings link2's local +X back to
+         world-horizontal (link1's own 1.1071487178 + this joint's -1.1071487178 = 0). -->
+    <origin rpy="0 0 -1.1071487178" xyz="0.3354101966 0 0"/>
+    <axis xyz="0 0 1"/>
+    <parent link="link1"/>
+    <child link="link2"/>
+    <limit effort="50.0" lower="-3.14159265" upper="3.14159265" velocity="2.0"/>
+    <dynamics damping="0.05" friction="0.0"/>
+    <hurdf control="passive"/>
+  </joint>
+
+  <!-- ===================== link3: joint3 -> ground anchor B, length 0.3354101966 m ===================== -->
+  <link name="link3">
+    <visual>
+      <origin rpy="0 0 0" xyz="0.1677 0 0"/>
+      <geometry><box size="0.3354101966 0.04 0.02"/></geometry>
+      <material name="steel_blue"/>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0.1677 0 0"/>
+      <geometry><box size="0.3354101966 0.04 0.02"/></geometry>
+    </collision>
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.1677 0 0"/>
+      <mass value="0.671"/>
+      <inertia ixx="0.000112" ixy="0.0" ixz="0.0" iyy="0.006313" iyz="0.0" izz="0.006380"/>
+    </inertial>
+  </link>
+
+  <joint name="joint3" type="revolute">
+    <!-- At link2's own tip; -1.1071487178 rad points link3's local +X at ground
+         anchor B (world direction atan2(-0.3, 0.15) = -1.1071487178 rad). -->
+    <origin rpy="0 0 -1.1071487178" xyz="0.2 0 0"/>
+    <axis xyz="0 0 1"/>
+    <parent link="link2"/>
+    <child link="link3"/>
+    <limit effort="50.0" lower="-3.14159265" upper="3.14159265" velocity="2.0"/>
+    <dynamics damping="0.05" friction="0.0"/>
+    <hurdf control="passive"/>
+  </joint>
+
+  <!-- link3's own frame (above) sits at joint3's output, i.e. link3's BASE.
+       <visual>/<collision>/<inertial> offset forward from there only
+       place link3's rendered body, they do NOT add a frame anywhere else in
+       the kinematic tree. The point that actually needs to reach ground is
+       link3's TIP, 0.3354101966 m further along its own local +X, so that
+       point needs its own joint/frame too: link3_tip, a massless marker
+       (same convention as world/closure_frame) at link3's true endpoint. -->
+  <link name="link3_tip">
+  </link>
+
+  <joint name="link3_tip_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0.3354101966 0 0"/>
+    <parent link="link3"/>
+    <child link="link3_tip"/>
+  </joint>
+
+  <!-- ===================== closure marker: ground anchor B ===================== -->
+  <!-- Massless, like "world": purely a target frame for the loop-closure
+       constraint (see the header comment). Its world POSITION, (0.25, 0, 0),
+       exactly equals link3_tip's own position at q1=q2=q3=0. Its
+       ORIENTATION does not match link3_tip's (the closure leaves rotation
+       free, so only position needs to agree at the reference pose). -->
+  <link name="closure_frame">
+    <visual>
+      <geometry><sphere radius="0.015"/></geometry>
+      <material name="marker_red"/>
+    </visual>
+  </link>
+
+  <joint name="closure_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0.25 0 0"/>
+    <parent link="world"/>
+    <child link="closure_frame"/>
+  </joint>
+
+  <!-- ===================== loop closure: link3_tip pinned to closure_frame ===================== -->
+  <loop name="closure" type="custom" free="1 1 1 0 0 1">
+    <predecessor name="closure_frame"/>
+    <successor name="link3_tip"/>
+  </loop>
+
+</robot>

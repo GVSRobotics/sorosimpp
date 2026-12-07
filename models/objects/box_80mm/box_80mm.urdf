@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- Solid cube, side 0.08 m, density 1000 kg/m^3, inertia at its center. -->
+<robot name="box_80mm">
+  <link name="cube">
+    <inertial>
+      <mass value="0.51200000000000012"/>
+      <inertia ixx="0.00054613333333333345" ixy="0" ixz="0" iyy="0.00054613333333333345" iyz="0" izz="0.00054613333333333345"/>
+    </inertial>
+    <visual>
+      <geometry><box size="0.08 0.08 0.08"/></geometry>
+      <material name="orange"><color rgba="0.9 0.55 0.2 1"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="0.08 0.08 0.08"/></geometry>
+    </collision>
+  </link>
+</robot>

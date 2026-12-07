@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<!--
+  A 10 cm cube dropped onto a floor from 0.75 m. Kelvin-Voigt rather than
+  Hunt-Crossley: its damping c*vn does not vanish at small penetration, so the
+  rocking cube settles flat. k = 6e5 gives ~5 mm peak impact penetration;
+  c = 300 a visible, decaying rebound (restitution ~0.55).
+-->
+<sdf version="1.9">
+  <world name="cube_drop">
+    <!-- dt = 0.5 ms: a coarser step leaves a residual rock (|qd| ~ 9e-3 at 1 ms
+       vs 1e-4 at 0.5 ms) and the cube never lies flat. -->
+    <physics name="default" type="sorosimpp"><max_step_size>0.0005</max_step_size><contact_margin>0.05</contact_margin></physics>
+    <surface>
+      <contact><model>kelvin_voigt</model><stiffness>6.0e5</stiffness><damping>300</damping></contact>
+      <friction><coefficient>0.2</coefficient><rolling>4.0e-3</rolling><spinning>2.0e-3</spinning></friction>
+    </surface>
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane><normal>0 0 1</normal></plane>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <include>
+      <uri>../objects/box_100mm/box_100mm.urdf</uri>
+      <name>cube</name>
+      <pose>0 0 0.75 0 0 0</pose>
+      <base>floating</base>
+    </include>
+  </world>
+</sdf>

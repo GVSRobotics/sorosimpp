@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!-- Step 1: one soft link hanging from a fixed base. -->
+<robot name="finger">
+  <hurdf version="1.0"/>
+  <link name="base"/>
+
+  <!-- A joint's origin turns the soft link's x axis (along the rod) down. -->
+  <joint name="mount" type="fixed">
+    <parent link="base"/>
+    <child link="finger"/>
+    <origin xyz="0 0 0.5" rpy="0 1.5707963267948966 0"/>
+  </joint>
+
+  <link name="finger">
+    <hurdf>
+      <deformable>
+        <geometry length="0.2" radius="0.01"/>
+        <material youngs_modulus="1.0e6" poissons_ratio="0.5" density="1000" damping="1.0e4"/>
+      </deformable>
+    </hurdf>
+  </link>
+</robot>

@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<!--
+  Pick and place with the hybrid soft-rigid gripper (apps/scenes/gripper_pick_place.cpp): the gripper on a
+  gantry (prismatic X, prismatic Z, revolute wrist; models/robots/gantry_gripper) picks a 6 cm square box
+  from the pick station at x = -0.2 m and sets it down, turned, at the place station at x = +0.2 m.
+  The gantry joints follow a commanded trajectory; the tendon closes the fingers; the box is free.
+-->
+<sdf version="1.9">
+  <world name="gripper_pick_place">
+    <physics name="default" type="sorosimpp">
+      <max_step_size>0.001</max_step_size>
+      <contact_margin>0.01</contact_margin>
+      <!-- 1 ms; ICF and NCP-ADMM both pass the scene's verify -->
+      <icf><max_iterations>60</max_iterations></icf>
+    </physics>
+    <surface>
+      <contact><model>kelvin_voigt</model><stiffness>2.0e4</stiffness><damping>20</damping></contact>
+      <friction><coefficient>0.8</coefficient></friction>
+    </surface>
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane><normal>0 0 1</normal></plane>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <include><uri>../robots/gantry_gripper/gantry_gripper.urdf</uri><name>gantry</name></include>
+    <include>
+      <uri>../objects/box_60mm/box_60mm.urdf</uri>
+      <name>box</name>
+      <pose>-0.2 0 0.03 0 0 0.3490658503988659</pose>
+      <base>floating</base>
+    </include>
+    <joint_control>
+      <motion joint="gantry/x_slide"/>
+      <motion joint="gantry/z_slide"/>
+      <motion joint="gantry/wrist"/>
+    </joint_control>
+  </world>
+</sdf>

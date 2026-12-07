@@ -1,0 +1,105 @@
+[build-system]
+requires = ["scikit-build-core >=0.10,<1", "nanobind >=3.0"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "sorosimpp"
+dynamic = ["version"]
+description = "Simulation of rigid-soft robots with the Geometric Variable Strain model: dynamics, contact, cables, loop closures"
+readme = "python/README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "The SoRoSim++ authors" }]
+keywords = ["robotics", "soft robotics", "simulation", "Cosserat rod", "contact", "dynamics"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: BSD License",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: C++",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+gym = ["gymnasium"]
+test = ["pytest", "gymnasium"]
+
+[project.urls]
+Homepage = "https://github.com/GVSRobotics/sorosimpp"
+Documentation = "https://github.com/GVSRobotics/sorosimpp/tree/main/docs"
+Issues = "https://github.com/GVSRobotics/sorosimpp/issues"
+
+[tool.scikit-build]
+minimum-version = "0.10"
+build-dir = "build/wheel/{wheel_tag}"
+build.targets = ["_sorosimpp"]
+cmake.build-type = "Release"
+wheel.packages = ["python/sorosimpp"]
+# Only the extension module, its libraries and the samples
+# (python/CMakeLists.txt), not the dependencies' own install rules.
+install.components = ["python"]
+# The source package: only what the wheel build needs.
+sdist.exclude = [
+  "docs/**", ".github/**", "tests/**", "apps/**", "benchmarks/**", "tools/**",
+  "models/robots/packages.xml",
+  "models/robots/a1_*/**", "models/robots/baxter_*/**", "models/robots/fr3_*/**",
+  "models/robots/gantry_*/**", "models/robots/plectoneme_*/**",
+  "models/robots/soft_rigid_gripper/**", "models/robots/rolling_rod/**",
+  ".gitignore",
+]
+
+[tool.scikit-build.cmake.define]
+SOROSIMPP_BUILD_PYTHON = "ON"
+SOROSIMPP_BUILD_APPS = "OFF"
+# sorosimpp.Viewer, when GLFW, glad and Dear ImGui are found.
+SOROSIMPP_BUILD_VIEWER = "ON"
+SOROSIMPP_BUILD_VISUALS = "ON"
+SOROSIMPP_INSTALL = "OFF"
+
+# The version is the CMake project's.
+[tool.scikit-build.metadata.version]
+provider = "scikit_build_core.metadata.regex"
+input = "CMakeLists.txt"
+regex = 'project\(sorosimpp VERSION (?P<value>[0-9.]+)'
+
+[tool.cibuildwheel]
+build = "cp310-* cp311-* cp312-* cp313-*"
+archs = ["auto64"]
+build-frontend = "build"
+test-extras = ["test"]
+# The first test: without its libraries the viewer would be left out silently.
+test-command = "python -c \"import sorosimpp; sorosimpp.Viewer\" && python {project}/python/verify_linkage_rollout.py && python -m pytest {project}/python/tests"
+
+[tool.cibuildwheel.config-settings]
+"cmake.define.SOROSIMPP_PORTABLE" = "ON"
+
+# Dependencies from vcpkg, at the versions of vcpkg.json, with the viewer's, and static: a wheel
+# carries only Coal and the compiler's runtime libraries.
+[tool.cibuildwheel.linux]
+manylinux-x86_64-image = "manylinux_2_28"
+skip = "*musllinux*"
+before-all = "bash {project}/tools/linux_wheel_setup.sh"
+
+[tool.cibuildwheel.linux.environment]
+CMAKE_TOOLCHAIN_FILE = "/opt/vcpkg/scripts/buildsystems/vcpkg.cmake"
+CMAKE_ARGS = "-DVCPKG_TARGET_TRIPLET=x64-linux-release -DVCPKG_INSTALLED_DIR=/opt/vcpkg_installed -DVCPKG_MANIFEST_FEATURES=viewer"
+VCPKG_DEFAULT_BINARY_CACHE = "/host/tmp/vcpkg-cache"
+
+[tool.cibuildwheel.windows]
+before-build = "pip install delvewheel"
+repair-wheel-command = "delvewheel repair --ignore-existing --analyze-existing -w {dest_dir} {wheel}"
+
+[tool.cibuildwheel.windows.environment]
+CMAKE_TOOLCHAIN_FILE = "C:/vcpkg/scripts/buildsystems/vcpkg.cmake"
+CMAKE_ARGS = "-DVCPKG_TARGET_TRIPLET=x64-windows-static-md-release -DVCPKG_MANIFEST_FEATURES=viewer"
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]
+addopts = "--import-mode=importlib"

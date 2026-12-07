@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!--
+  Free Cosserat rod (all six strains, shear included): circular, L = 0.7 m,
+  r = 2 cm, E = 0.5 MPa, nu = 0.5, rho = 1000 kg/m^3, Kelvin-Voigt damping
+  200 Pa s, Legendre cubic strain on all six components
+  (24 dof), 5 Gauss points; collision geometries along its length on 2 x the
+  computational points, equally spaced (dual discretization). Base it on a
+  floating joint (world file base="floating") to drop it.
+-->
+<robot name="soft_rod">
+  <link name="base"/>
+  <joint name="mount" type="fixed">
+    <parent link="base"/>
+    <child link="rod"/>
+  </joint>
+  <link name="rod">
+    <hurdf>
+      <deformable>
+        <geometry length="0.7" radius="0.02"/>
+        <material youngs_modulus="5.0e5" poissons_ratio="0.5" density="1000" damping="200"/>
+        <discretization basis="legendre" quadrature_points="5">
+          <orders twist="3" bend_y="3" bend_z="3" stretch="3" shear_y="3" shear_z="3"/>
+        </discretization>
+        <collision/>
+      </deformable>
+    </hurdf>
+  </link>
+</robot>

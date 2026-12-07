@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!-- The hybrid parallel robot alone (no contact). IMEX is ~13x faster here
+     than implicit Euler, with the same motion. -->
+<sdf version="1.9">
+  <world name="parallel_platform">
+    <physics name="default" type="sorosimpp">
+      <max_step_size>0.005</max_step_size>
+      <integrator>imex</integrator>
+      <contact>false</contact>
+    </physics>
+    <include><uri>../robots/parallel_platform/parallel_platform.urdf</uri><name>platform</name></include>
+  </world>
+</sdf>

@@ -1,0 +1,12 @@
+@PACKAGE_INIT@
+
+# find_package(sorosimpp CONFIG), then link sorosimpp::sorosimpp.
+include(CMakeFindDependencyMacro)
+find_dependency(Eigen3 CONFIG)
+find_dependency(coal CONFIG) # its package finds Boost (serialization, filesystem)
+if(@SOROSIMPP_WITH_OPENMP@)
+  find_dependency(OpenMP)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/sorosimppTargets.cmake")
+check_required_components(sorosimpp)

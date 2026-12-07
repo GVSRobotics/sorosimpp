@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!-- Solid cylinder, radius 0.035 m, height 0.12 m (axis local z), mass 0.3 kg,
+     inertia at its center. A movable table-top object (load with
+     base="floating"). -->
+<robot name="can">
+  <link name="can">
+    <inertial>
+      <mass value="0.3"/>
+      <inertia ixx="4.51875e-4" ixy="0" ixz="0" iyy="4.51875e-4" iyz="0" izz="1.8375e-4"/>
+    </inertial>
+    <visual>
+      <geometry><cylinder radius="0.035" length="0.12"/></geometry>
+      <material name="blue"><color rgba="0.2 0.45 0.85 1"/></material>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.035" length="0.12"/></geometry>
+    </collision>
+  </link>
+</robot>

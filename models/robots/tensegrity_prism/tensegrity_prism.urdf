@@ -1,0 +1,114 @@
+<?xml version="1.0"?>
+<!--
+  Three-strut tensegrity prism with soft struts, HURDF (see
+  docs/hurdf_spec.md). Bottom and top triangles
+  (circumradius 0.15 m, 0.20 m apart, top twisted 150 deg, the stable prism)
+  joined by three elastic struts (0.3521 m long, each a Cosserat rod on its own
+  floating joint) and nine straight-line cables between the strut ends: three
+  bottom, three top, three diagonal. The cables are robot-level straight <actuator>s
+  (Linkage::add_straight_actuator), each connecting two different struts, so each
+  acts on the coordinates of both. All nine are elastic, tension-only
+  springs (stiffness 90 N/m, 2% prestrain): the six triangle cables are
+  passive, the three diagonals also take a tension input (the actuation,
+  from the scene). No gravity of its own (a world may set it); collision
+  geometries along the struts for the drop world.
+  Generated geometry: nodes b_i = R (cos 120i, sin 120i, z0), t_i = b_i
+  rotated by 150 deg and raised by H; strut i from b_i to t_i.
+-->
+<robot name="tensegrity_prism">
+  <hurdf>
+    <actuator type="straight" name="bottom_01" passive="true" spring_stiffness="90" prestrain="0.02">
+      <point link="strut_0" X="0.000000"/>
+      <point link="strut_1" X="0.000000"/>
+    </actuator>
+    <actuator type="straight" name="bottom_12" passive="true" spring_stiffness="90" prestrain="0.02">
+      <point link="strut_1" X="0.000000"/>
+      <point link="strut_2" X="0.000000"/>
+    </actuator>
+    <actuator type="straight" name="bottom_20" passive="true" spring_stiffness="90" prestrain="0.02">
+      <point link="strut_2" X="0.000000"/>
+      <point link="strut_0" X="0.000000"/>
+    </actuator>
+    <actuator type="straight" name="top_01" passive="true" spring_stiffness="90" prestrain="0.02">
+      <point link="strut_0" X="0.352095"/>
+      <point link="strut_1" X="0.352095"/>
+    </actuator>
+    <actuator type="straight" name="top_12" passive="true" spring_stiffness="90" prestrain="0.02">
+      <point link="strut_1" X="0.352095"/>
+      <point link="strut_2" X="0.352095"/>
+    </actuator>
+    <actuator type="straight" name="top_20" passive="true" spring_stiffness="90" prestrain="0.02">
+      <point link="strut_2" X="0.352095"/>
+      <point link="strut_0" X="0.352095"/>
+    </actuator>
+    <actuator type="straight" name="diagonal_0" spring_stiffness="90" prestrain="0.02">
+      <point link="strut_0" X="0.000000"/>
+      <point link="strut_2" X="0.352095"/>
+    </actuator>
+    <actuator type="straight" name="diagonal_1" spring_stiffness="90" prestrain="0.02">
+      <point link="strut_1" X="0.000000"/>
+      <point link="strut_0" X="0.352095"/>
+    </actuator>
+    <actuator type="straight" name="diagonal_2" spring_stiffness="90" prestrain="0.02">
+      <point link="strut_2" X="0.000000"/>
+      <point link="strut_1" X="0.352095"/>
+    </actuator>
+  </hurdf>
+
+  <!-- Massless ground frame (a deformable link cannot be the root). -->
+  <link name="hub"/>
+
+  <link name="strut_0">
+    <hurdf>
+      <deformable>
+        <geometry length="0.352095" radius="0.006"/>
+        <material youngs_modulus="1.0e8" poissons_ratio="0.5" density="1.2e3" damping="1.0e4"/>
+        <discretization basis="legendre" num_elements="1" quadrature_points="5">
+          <orders twist="0" bend_y="2" bend_z="2" stretch="0" shear_y="-1" shear_z="-1"/>
+        </discretization>
+        <collision points="auto"/>
+      </deformable>
+    </hurdf>
+  </link>
+  <joint name="float_0" type="floating">
+    <parent link="hub"/>
+    <child link="strut_0"/>
+    <origin xyz="0.150000 0.000000 0.300000" rpy="0 -0.604107702 2.879793266"/>
+  </joint>
+
+  <link name="strut_1">
+    <hurdf>
+      <deformable>
+        <geometry length="0.352095" radius="0.006"/>
+        <material youngs_modulus="1.0e8" poissons_ratio="0.5" density="1.2e3" damping="1.0e4"/>
+        <discretization basis="legendre" num_elements="1" quadrature_points="5">
+          <orders twist="0" bend_y="2" bend_z="2" stretch="0" shear_y="-1" shear_z="-1"/>
+        </discretization>
+        <collision points="auto"/>
+      </deformable>
+    </hurdf>
+  </link>
+  <joint name="float_1" type="floating">
+    <parent link="hub"/>
+    <child link="strut_1"/>
+    <origin xyz="-0.075000 0.129904 0.300000" rpy="0 -0.604107702 -1.308996939"/>
+  </joint>
+
+  <link name="strut_2">
+    <hurdf>
+      <deformable>
+        <geometry length="0.352095" radius="0.006"/>
+        <material youngs_modulus="1.0e8" poissons_ratio="0.5" density="1.2e3" damping="1.0e4"/>
+        <discretization basis="legendre" num_elements="1" quadrature_points="5">
+          <orders twist="0" bend_y="2" bend_z="2" stretch="0" shear_y="-1" shear_z="-1"/>
+        </discretization>
+        <collision points="auto"/>
+      </deformable>
+    </hurdf>
+  </link>
+  <joint name="float_2" type="floating">
+    <parent link="hub"/>
+    <child link="strut_2"/>
+    <origin xyz="-0.075000 -0.129904 0.300000" rpy="0 -0.604107702 0.785398163"/>
+  </joint>
+</robot>

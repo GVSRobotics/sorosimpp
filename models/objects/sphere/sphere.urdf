@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- Solid sphere, radius 0.07 m, mass 0.1796 kg (a light ball), inertia at its center.
+     A movable table-top object (load with base="floating"). -->
+<robot name="sphere">
+  <link name="sphere">
+    <inertial>
+      <mass value="0.179594"/>
+      <inertia ixx="0.000352004" ixy="0" ixz="0" iyy="0.000352004" iyz="0" izz="0.000352004"/>
+    </inertial>
+    <visual>
+      <geometry><sphere radius="0.07"/></geometry>
+      <material name="red"><color rgba="0.80 0.18 0.16 1"/></material>
+    </visual>
+    <collision>
+      <geometry><sphere radius="0.07"/></geometry>
+    </collision>
+  </link>
+</robot>

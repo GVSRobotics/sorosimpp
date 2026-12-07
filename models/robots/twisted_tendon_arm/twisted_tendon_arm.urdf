@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- Single tapered hanging arm, torsion/two bendings/stretch, no shear.
+     Tendon follows 80% of the tapered radius on the positive local-z side. -->
+<robot name="twisted_tendon_arm">
+  <link name="base"/>
+  <joint name="mount" type="fixed"><parent link="base"/><child link="rod"/>
+    <origin rpy="0 1.5707963267948966 0"/>
+  </joint>
+  <link name="rod"><hurdf><deformable>
+    <geometry length="0.5" radius="0.015" radius_tip="0.010"/>
+    <material youngs_modulus="5e5" poissons_ratio="0.49" density="1000" damping="2000"/>
+    <discretization basis="legendre" quadrature_points="7">
+      <orders twist="5" bend_y="5" bend_z="5" stretch="5" shear_y="5" shear_z="5"/>
+    </discretization>
+    <actuation><actuator type="linear" y0="0.015" z0="0" y1="0" z1="0.010"/></actuation>
+    <collision points="128"/>
+  </deformable></hurdf></link>
+</robot>

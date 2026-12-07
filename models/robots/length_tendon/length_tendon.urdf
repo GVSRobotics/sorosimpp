@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- One axial mode: the two paths have the same length and independent inputs.
+     Used for exact length/force consistency checks across all integrators. -->
+<robot name="length_tendon">
+  <link name="base"/>
+  <link name="backbone">
+    <hurdf><deformable>
+      <geometry length="0.3" radius="0.01"/>
+      <material youngs_modulus="1.0e5" poissons_ratio="0.3" density="1000" damping="100"/>
+      <discretization basis="legendre" num_elements="1" quadrature_points="4">
+        <orders twist="-1" bend_y="-1" bend_z="-1" stretch="0" shear_y="-1" shear_z="-1"/>
+      </discretization>
+      <actuation>
+        <actuator type="constant" radius="0.005" angle="0" control="length" unilateral="true"/>
+        <actuator type="straight" name="straight">
+          <point X="0" xyz="0 0.005 0"/>
+          <point X="0.3" xyz="0 0.005 0"/>
+        </actuator>
+      </actuation>
+    </deformable></hurdf>
+  </link>
+  <joint name="mount" type="fixed"><parent link="base"/><child link="backbone"/></joint>
+</robot>

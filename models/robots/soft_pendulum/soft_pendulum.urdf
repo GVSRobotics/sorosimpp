@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- Passive hinge about world y; straight rod hangs along -z at q=0. Material damping 2000 Pa s.
+     L=1 m, diameter=0.075 m. -->
+<robot name="soft_pendulum">
+  <link name="base"/>
+  <joint name="hinge" type="continuous">
+    <parent link="base"/><child link="rod"/><axis xyz="0 1 0"/>
+    <origin rpy="0 1.5707963267948966 0"/>
+  </joint>
+  <link name="rod"><hurdf><deformable>
+    <geometry length="1" radius="0.0375"/>
+    <material youngs_modulus="5e5" poissons_ratio="0.49" density="1000" damping="2000"/>
+    <discretization basis="legendre" quadrature_points="12">
+      <orders twist="-1" bend_y="10" bend_z="-1" stretch="10" shear_y="-1" shear_z="10"/>
+    </discretization>
+    <collision points="48"/>
+  </deformable></hurdf></link>
+</robot>

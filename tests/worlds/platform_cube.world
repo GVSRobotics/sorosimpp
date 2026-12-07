@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<!--
+  An 8 cm cube above the parallel platform (the platform's joint frame is
+  world-aligned at the pillar-1 tip, z = 0.15), 8 cm clear of the plate, over
+  a point 3 cm off the plate's centroid. The pillars stand on the floor, so
+  pillar-floor contact is disabled.
+-->
+<sdf version="1.9">
+  <world name="platform_cube">
+    <physics name="default" type="sorosimpp"><max_step_size>0.001</max_step_size><contact_margin>0.02</contact_margin></physics>
+    <!-- k: the cube may sink less than half the 1 cm plate, or the contact normal flips through it -->
+    <surface>
+      <contact><model>kelvin_voigt</model><stiffness>1.0e5</stiffness><damping>20</damping></contact>
+      <friction><coefficient>0.5</coefficient></friction>
+    </surface>
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane><normal>0 0 1</normal></plane>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <include><uri>../../models/robots/parallel_platform/parallel_platform.urdf</uri><name>platform</name></include>
+    <include>
+      <uri>../../models/objects/box_80mm/box_80mm.urdf</uri>
+      <name>cube</name>
+      <pose>0.087735026918962566 0.024 0.30428203230275508 0 0 0</pose>
+      <base>floating</base>
+    </include>
+    <disable_collisions a="floor" b="platform/pillar1"/>
+    <disable_collisions a="floor" b="platform/pillar2"/>
+    <disable_collisions a="floor" b="platform/pillar3"/>
+  </world>
+</sdf>

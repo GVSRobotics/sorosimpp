@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<!--
+  Unitree A1 (its public URDF, unmodified: package a1_description from
+  unitreerobotics/unitree_ros, BSD-3-Clause) standing on a floor, trunk at
+  0.35 m. The URDF is also in models/robots/a1_description (the tests run
+  offline); its meshes download on first use into the user asset cache.
+-->
+<sdf version="1.9">
+  <world name="a1_trot">
+    <physics name="default" type="sorosimpp">
+      <max_step_size>0.002</max_step_size>
+      <contact_margin>0.05</contact_margin>
+      <icf><max_iterations>60</max_iterations></icf>
+    </physics>
+    <!-- k = 5e5 is stable at dt = 2 ms with little foot penetration; c = 200 is
+       well underdamped (critical ~2830 for a foot carrying ~4 kg); eps_s = 1 mm/s
+       softens stiction. -->
+    <surface>
+      <contact><model>kelvin_voigt</model><stiffness>5.0e5</stiffness><damping>200</damping></contact>
+      <friction>
+        <coefficient>0.8</coefficient>
+        <stiction_velocity>1.0e-3</stiction_velocity>
+        <rolling>5.0e-3</rolling>
+        <spinning>3.0e-3</spinning>
+      </friction>
+    </surface>
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane><normal>0 0 1</normal></plane>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <!-- The A1's links never touch each other: no self-collision pairs. -->
+    <include>
+      <uri>package://a1_description/urdf/a1.urdf</uri>
+      <name>a1</name>
+      <pose>0 0 0.35 0 0 0</pose>
+      <base>floating</base>
+      <self_collide>false</self_collide>
+    </include>
+    <!-- The legs follow a commanded trajectory; the trunk is passive. -->
+    <joint_control>
+      <motion joint="a1/FR_hip_joint"/>
+      <motion joint="a1/FR_thigh_joint"/>
+      <motion joint="a1/FR_calf_joint"/>
+      <motion joint="a1/FL_hip_joint"/>
+      <motion joint="a1/FL_thigh_joint"/>
+      <motion joint="a1/FL_calf_joint"/>
+      <motion joint="a1/RR_hip_joint"/>
+      <motion joint="a1/RR_thigh_joint"/>
+      <motion joint="a1/RR_calf_joint"/>
+      <motion joint="a1/RL_hip_joint"/>
+      <motion joint="a1/RL_thigh_joint"/>
+      <motion joint="a1/RL_calf_joint"/>
+    </joint_control>
+  </world>
+</sdf>

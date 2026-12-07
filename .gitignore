@@ -1,0 +1,20 @@
+# Builds
+/build*/
+dist/
+wheelhouse/
+*.egg-info/
+*.so
+*.pyd
+__pycache__/
+.venv/
+docs/_build/
+
+# Output of the programs
+*.csv
+*.mp4
+/recordings/
+imgui.ini
+
+# Editors and tools
+.vscode/*
+*:Zone.Identifier

@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<!-- The tendon-driven rod with spacer disks alone (no contact). -->
+<sdf version="1.9">
+  <world name="spacer_disk_rod">
+    <physics name="default" type="sorosimpp">
+      <max_step_size>0.001</max_step_size>
+      <integrator>implicit</integrator>
+      <contact>false</contact>
+    </physics>
+    <include><uri>../robots/spacer_disk_rod/spacer_disk_rod.urdf</uri><name>rod</name></include>
+  </world>
+</sdf>

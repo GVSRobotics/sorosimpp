@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<!--
+  Hybrid double pendulum with joint limits, HURDF (see
+  docs/hurdf_spec.md): two rigid links on passive
+  revolute joints about y (shoulder +-0.6 rad, elbow +-0.8 rad), carrying a
+  0.15 m tapered soft rod at the tip. At q = 0 the arm is horizontal along x;
+  gravity (-z) swings it to positive angles, into the upper limits.
+-->
+<robot name="limited_pendulum">
+  <link name="base"/>
+
+  <joint name="shoulder" type="revolute">
+    <origin xyz="0 0 0.5"/>
+    <parent link="base"/>
+    <child link="upper"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.6" upper="0.6" effort="0" velocity="0"/>
+    <dynamics damping="0.002"/>
+  </joint>
+  <link name="upper">
+    <hurdf><rigid><geometry length="0.2" radius="0.012"/><material density="1100"/></rigid></hurdf>
+    <visual><origin xyz="0.1 0 0" rpy="0 1.5707963267948966 0"/><geometry><cylinder radius="0.012" length="0.2"/></geometry></visual>
+  </link>
+
+  <joint name="elbow" type="revolute">
+    <origin xyz="0.2 0 0"/>
+    <parent link="upper"/>
+    <child link="fore"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.8" upper="0.8" effort="0" velocity="0"/>
+    <dynamics damping="0.002"/>
+  </joint>
+  <link name="fore">
+    <hurdf><rigid><geometry length="0.15" radius="0.01"/><material density="1100"/></rigid></hurdf>
+    <visual><origin xyz="0.075 0 0" rpy="0 1.5707963267948966 0"/><geometry><cylinder radius="0.01" length="0.15"/></geometry></visual>
+  </link>
+
+  <joint name="tip_mount" type="fixed">
+    <origin xyz="0.15 0 0"/>
+    <parent link="fore"/>
+    <child link="tip"/>
+  </joint>
+  <link name="tip">
+    <hurdf>
+      <deformable>
+        <geometry length="0.15" radius="0.008" radius_tip="0.003"/>
+        <material youngs_modulus="5.0e5" poissons_ratio="0.5" density="1.1e3" damping="2.0e3"/>
+        <discretization basis="legendre" num_elements="1" quadrature_points="6">
+          <orders twist="-1" bend_y="2" bend_z="2" stretch="-1" shear_y="-1" shear_z="-1"/>
+        </discretization>
+      </deformable>
+    </hurdf>
+  </link>
+</robot>

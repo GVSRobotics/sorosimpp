@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+<!-- Step 3: step 2 with a rigid gripper at the tip: a palm with a fixed jaw, and a moving
+     jaw on a driven hinge. A positive torque closes the gripper. -->
+<robot name="finger">
+  <hurdf version="1.0">
+    <disable_collisions link1="finger" link2="palm"/>
+    <disable_collisions link1="palm" link2="jaw"/>
+  </hurdf>
+  <link name="base"/>
+
+  <joint name="mount" type="fixed">
+    <parent link="base"/>
+    <child link="finger"/>
+    <origin xyz="0 0 0.5" rpy="0 1.5707963267948966 0"/>
+  </joint>
+
+  <link name="finger">
+    <hurdf>
+      <deformable>
+        <geometry length="0.2" radius="0.01"/>
+        <material youngs_modulus="1.0e6" poissons_ratio="0.5" density="1000" damping="1.0e4"/>
+        <actuation>
+          <actuator type="constant" radius="0.008" angle="0"/>
+        </actuation>
+        <collision/>
+      </deformable>
+    </hurdf>
+  </link>
+
+  <!-- A child of a soft link sits at its tip. -->
+  <joint name="wrist" type="fixed">
+    <parent link="finger"/>
+    <child link="palm"/>
+  </joint>
+
+  <link name="palm">
+    <inertial>
+      <origin xyz="0.01 0.005 0"/>
+      <mass value="0.02"/>
+      <inertia ixx="1e-5" iyy="1e-5" izz="1e-5" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <visual><origin xyz="0.005 0 0"/><geometry><box size="0.01 0.06 0.02"/></geometry></visual>
+    <visual><origin xyz="0.035 0.025 0"/><geometry><box size="0.05 0.006 0.02"/></geometry></visual>
+    <collision><origin xyz="0.005 0 0"/><geometry><box size="0.01 0.06 0.02"/></geometry></collision>
+    <collision><origin xyz="0.035 0.025 0"/><geometry><box size="0.05 0.006 0.02"/></geometry></collision>
+  </link>
+
+  <joint name="grip" type="revolute">
+    <parent link="palm"/>
+    <child link="jaw"/>
+    <origin xyz="0.01 -0.025 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.5" upper="0.8" effort="1" velocity="10"/>
+    <dynamics damping="0.005"/>
+    <hurdf control="effort"/>
+  </joint>
+
+  <link name="jaw">
+    <inertial>
+      <origin xyz="0.025 0 0"/>
+      <mass value="0.01"/>
+      <inertia ixx="5e-7" iyy="2.5e-6" izz="2.5e-6" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <visual><origin xyz="0.025 0 0"/><geometry><box size="0.05 0.006 0.02"/></geometry></visual>
+    <collision><origin xyz="0.025 0 0"/><geometry><box size="0.05 0.006 0.02"/></geometry></collision>
+  </link>
+</robot>

@@ -1,0 +1,21 @@
+# The code base's own style: Allman braces, 4-space indent, namespace
+# contents indented, about 110 columns. Existing files are not reformatted
+# wholesale; format new or edited code with `clang-format -i <file>`.
+BasedOnStyle: Microsoft
+Language: Cpp
+Standard: c++20
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 110
+BreakBeforeBraces: Allman
+NamespaceIndentation: All
+PointerAlignment: Left
+ReferenceAlignment: Left
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortLambdasOnASingleLine: All
+AlignAfterOpenBracket: Align
+SortIncludes: Never
+IncludeBlocks: Preserve

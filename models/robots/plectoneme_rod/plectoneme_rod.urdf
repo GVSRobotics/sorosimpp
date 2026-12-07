@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<!-- Twisted rod coiling into a plectoneme (self-contact). Soft rod
+     (all six strain modes) clamped at the wall; its tip is welded
+     (<loop>) to a chuck on two motion-controlled joints: twist (revolute
+     about the rod axis) and slide (prismatic along it). The scene twists the rod
+     with the ends a rod length apart, then brings the ends together. -->
+<robot name="plectoneme_rod">
+  <link name="wall">
+    <visual><origin xyz="-0.005 0 -0.025"/><geometry><box size="0.01 0.08 0.11"/></geometry><material name="wall"><color rgba="0.55 0.60 0.68 1"/></material></visual>
+  </link>
+  <link name="rod"><hurdf><deformable>
+    <geometry length="0.5" radius="0.01"/>
+    <material youngs_modulus="5e5" poissons_ratio="0.49" density="1000" damping="2000"/>
+    <discretization basis="legendre" quadrature_points="18">
+      <orders twist="16" bend_y="16" bend_z="16" stretch="16" shear_y="16" shear_z="16"/>
+    </discretization>
+    <collision points="36"/>
+  </deformable></hurdf></link>
+  <link name="carriage"><inertial><mass value="0.01"/><inertia ixx="1e-6" iyy="1e-6" izz="1e-6" ixy="0" ixz="0" iyz="0"/></inertial></link>
+  <link name="chuck">
+    <visual><origin xyz="0.006 0 0" rpy="0 1.5707963267948966 0"/><geometry><cylinder radius="0.0225" length="0.012"/></geometry><material name="chuck"><color rgba="0.35 0.40 0.48 1"/></material></visual>
+    <visual><origin xyz="0.006 0 0.0275"/><geometry><box size="0.012 0.01 0.015"/></geometry><material name="tab"><color rgba="0.85 0.55 0.15 1"/></material></visual>
+    <inertial><mass value="0.01"/><inertia ixx="1e-6" iyy="1e-6" izz="1e-6" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+  <joint name="mount" type="fixed"><parent link="wall"/><child link="rod"/></joint>
+  <joint name="slide" type="prismatic">
+    <origin xyz="0.5 0 0"/><parent link="wall"/><child link="carriage"/><axis xyz="1 0 0"/>
+    <hurdf control="motion"/>
+  </joint>
+  <joint name="twist" type="revolute">
+    <parent link="carriage"/><child link="chuck"/><axis xyz="1 0 0"/>
+    <hurdf control="motion"/>
+  </joint>
+  <loop name="weld" type="fixed">
+    <predecessor name="chuck"/>
+    <successor name="rod"/>
+  </loop>
+</robot>

@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!-- A clamped soft rod twisted taut, then its ends brought together: it buckles
+     into a loop that winds into a plectoneme (self-contact only, no environment). -->
+<sdf version="1.9">
+  <world name="plectoneme_friction">
+    <physics name="default" type="sorosimpp">
+      <max_step_size>0.001</max_step_size>
+      <formulation>compliant</formulation>
+      <contact_margin>0.005</contact_margin>
+      <admm><max_iterations>3000</max_iterations><anderson>8</anderson></admm>
+    </physics>
+    <surface>
+      <contact><model>kelvin_voigt</model><stiffness>2e4</stiffness><damping>5</damping></contact>
+      <friction><coefficient>0.3</coefficient><stiction_velocity>0.01</stiction_velocity></friction>
+    </surface>
+    <include>
+      <uri>../robots/plectoneme_rod_long/plectoneme_rod_long.urdf</uri>
+      <name>rod</name>
+      <pose>0 0 1.0 0 0 0</pose>
+    </include>
+  </world>
+</sdf>

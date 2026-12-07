@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!-- Solid cone, base radius 0.045 m, height 0.12 m (apex up, local +z), density 1000 kg/m^3, inertia
+     at its centroid (0.03 m above the base, the link origin). Mesh: meshes/cone.obj (collision: its convex
+     hull, the cone itself). A movable table-top object (load with base="floating"). -->
+<robot name="cone">
+  <link name="cone">
+    <inertial>
+      <mass value="0.254469"/>
+      <inertia ixx="0.000214708" ixy="0" ixz="0" iyy="0.000214708" iyz="0" izz="0.00015459"/>
+    </inertial>
+    <visual>
+      <geometry><mesh filename="meshes/cone.obj"/></geometry>
+      <material name="yellow"><color rgba="0.96 0.76 0.16 1"/></material>
+    </visual>
+    <collision>
+      <geometry><mesh filename="meshes/cone.obj"/></geometry>
+    </collision>
+  </link>
+</robot>

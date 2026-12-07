@@ -1,0 +1,68 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 22, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "default",
+      "displayName": "System packages",
+      "description": "Dependencies from the system package manager (apt, Homebrew, ...).",
+      "generator": "Ninja Multi-Config",
+      "binaryDir": "${sourceDir}/build"
+    },
+    {
+      "name": "vcpkg-base",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+        "VCPKG_MANIFEST_FEATURES": "viewer"
+      }
+    },
+    {
+      "name": "vcpkg",
+      "inherits": ["vcpkg-base", "default"],
+      "displayName": "vcpkg, Linux and macOS",
+      "description": "Dependencies from vcpkg (VCPKG_ROOT is the vcpkg folder).",
+      "condition": { "type": "notEquals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
+      "name": "windows",
+      "inherits": ["vcpkg-base", "default"],
+      "displayName": "vcpkg, Windows, Ninja",
+      "description": "Run in a Visual Studio developer prompt (x64), or from VS Code or Visual Studio.",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "architecture": { "value": "x64", "strategy": "external" },
+      "toolset": { "value": "host=x64", "strategy": "external" },
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "cl"
+      }
+    },
+    {
+      "name": "windows-vs",
+      "inherits": "vcpkg-base",
+      "displayName": "vcpkg, Windows, Visual Studio",
+      "description": "The newest installed Visual Studio; any terminal.",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "binaryDir": "${sourceDir}/build",
+      "architecture": "x64"
+    }
+  ],
+  "buildPresets": [
+    { "name": "default", "configurePreset": "default", "configuration": "Release" },
+    { "name": "vcpkg", "configurePreset": "vcpkg", "configuration": "Release" },
+    { "name": "windows", "configurePreset": "windows", "configuration": "Release" },
+    { "name": "windows-vs", "configurePreset": "windows-vs", "configuration": "Release", "nativeToolOptions": ["/m"] }
+  ],
+  "testPresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "configuration": "Release",
+      "output": { "outputOnFailure": true },
+      "execution": { "jobs": 4 }
+    },
+    { "name": "default", "inherits": "base", "configurePreset": "default" },
+    { "name": "vcpkg", "inherits": "base", "configurePreset": "vcpkg" },
+    { "name": "windows", "inherits": "base", "configurePreset": "windows" },
+    { "name": "windows-vs", "inherits": "base", "configurePreset": "windows-vs" }
+  ]
+}

@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- Planar x-z free body: two translations, one rotation; in-plane bend_y, stretch and shear_z. -->
+<robot name="planar_rod">
+  <link name="base"/><link name="slide_x"/><link name="slide_z"/>
+  <joint name="x" type="prismatic"><parent link="base"/><child link="slide_x"/><axis xyz="1 0 0"/></joint>
+  <joint name="z" type="prismatic"><parent link="slide_x"/><child link="slide_z"/><axis xyz="0 0 1"/></joint>
+  <joint name="pitch" type="continuous">
+    <parent link="slide_z"/><child link="rod"/><axis xyz="0 1 0"/>
+    <origin rpy="0 1.0471975511965976 0"/>
+  </joint>
+  <link name="rod"><hurdf><deformable>
+    <geometry length="0.7" radius="0.02"/>
+    <material youngs_modulus="5e5" poissons_ratio="0.49" density="1000" damping="2000"/>
+    <discretization basis="legendre" quadrature_points="8">
+      <orders twist="-1" bend_y="6" bend_z="-1" stretch="6" shear_y="-1" shear_z="6"/>
+    </discretization>
+    <rest_strain twist="0" bend_y="0" bend_z="0" stretch="1" shear_y="0" shear_z="0"/>
+    <collision points="32"/>
+  </deformable></hurdf></link>
+</robot>

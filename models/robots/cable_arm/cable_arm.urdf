@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<!--
+  Three-segment cable-driven soft manipulator, HURDF (URDF + <hurdf>
+  extensions, see docs/hurdf_spec.md): three identical
+  0.5 m Cosserat segments in series, each with three straight cables at
+  120 deg, hanging down (-z). Used by apps/simulation.cpp and the
+  Python bindings.
+-->
+<robot name="cable_arm">
+
+  <!-- Massless ground frame (a deformable link cannot be the root). -->
+  <link name="base"/>
+
+  <link name="segment0">
+    <hurdf>
+      <deformable>
+        <geometry length="0.5" radius="0.05"/>
+        <material youngs_modulus="1.0e6" poissons_ratio="0.5" density="1.0e3" damping="1.0e4"/>
+        <discretization basis="legendre" num_elements="1" quadrature_points="5">
+          <orders twist="1" bend_y="2" bend_z="0" stretch="0" shear_y="-1" shear_z="-1"/>
+        </discretization>
+        <rest_strain twist="0" bend_y="0" bend_z="0" stretch="1" shear_y="0" shear_z="0"/>
+        <actuation>
+          <actuator type="constant" radius="0.04" angle="0"/>
+          <actuator type="constant" radius="0.04" angle="120"/>
+          <actuator type="constant" radius="0.04" angle="240"/>
+        </actuation>
+      </deformable>
+    </hurdf>
+  </link>
+
+  <link name="segment1">
+    <hurdf>
+      <deformable>
+        <geometry length="0.5" radius="0.05"/>
+        <material youngs_modulus="1.0e6" poissons_ratio="0.5" density="1.0e3" damping="1.0e4"/>
+        <discretization basis="legendre" num_elements="1" quadrature_points="5">
+          <orders twist="1" bend_y="2" bend_z="0" stretch="0" shear_y="-1" shear_z="-1"/>
+        </discretization>
+        <rest_strain twist="0" bend_y="0" bend_z="0" stretch="1" shear_y="0" shear_z="0"/>
+        <actuation>
+          <actuator type="constant" radius="0.04" angle="0"/>
+          <actuator type="constant" radius="0.04" angle="120"/>
+          <actuator type="constant" radius="0.04" angle="240"/>
+        </actuation>
+      </deformable>
+    </hurdf>
+  </link>
+
+  <link name="segment2">
+    <hurdf>
+      <deformable>
+        <geometry length="0.5" radius="0.05"/>
+        <material youngs_modulus="1.0e6" poissons_ratio="0.5" density="1.0e3" damping="1.0e4"/>
+        <discretization basis="legendre" num_elements="1" quadrature_points="5">
+          <orders twist="1" bend_y="2" bend_z="0" stretch="0" shear_y="-1" shear_z="-1"/>
+        </discretization>
+        <rest_strain twist="0" bend_y="0" bend_z="0" stretch="1" shear_y="0" shear_z="0"/>
+        <actuation>
+          <actuator type="constant" radius="0.04" angle="0"/>
+          <actuator type="constant" radius="0.04" angle="120"/>
+          <actuator type="constant" radius="0.04" angle="240"/>
+        </actuation>
+      </deformable>
+    </hurdf>
+  </link>
+
+  <!-- Each segment's base is mounted on the previous segment's tip. -->
+  <joint name="mount0" type="fixed">
+    <parent link="base"/>
+    <child link="segment0"/>
+    <origin xyz="0 0 0" rpy="0 1.5707963267948966 0"/>
+  </joint>
+  <joint name="mount1" type="fixed">
+    <parent link="segment0"/>
+    <child link="segment1"/>
+  </joint>
+  <joint name="mount2" type="fixed">
+    <parent link="segment1"/>
+    <child link="segment2"/>
+  </joint>
+</robot>

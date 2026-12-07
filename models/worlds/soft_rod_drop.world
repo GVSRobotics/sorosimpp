@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<!--
+  A free soft rod above a floor, its base 0.75 m up (the builder tilts it 30
+  degrees off vertical, which leaves its tip 0.144 m up), set up to compare
+  the contact solvers on rigid contact. NCP (`ncp`) is rigid, with no
+  restitution; ICF uses a stiff Kelvin-Voigt floor (k = 2e5 N/m,
+  c = 100 N s/m). These benchmark parameters give close agreement with
+  rigid NCP at dt = 0.5 ms while keeping collision geometry penetration below 1 mm.
+  Rolling resistance on (both solvers), spin resistance off.
+-->
+<sdf version="1.9">
+  <world name="soft_rod_drop">
+    <!-- The rod slides after landing, so its rest position depends on dt.
+       In 3-second runs at dt = 0.5 ms with 10 Gauss points, ICF versus NCP
+       gives a tip-trajectory RMS difference of about 2.51 mm, a final tip
+       difference of 0.38 mm, and peak ICF collision geometry penetration of 0.37 mm.
+       These are agreement measurements, not errors against an exact solution.
+       ICF evaluates its lagged load from the full start-state normal law.
+       NCP uses tolerance 1e-6 and up to 1000 iterations, with at least one
+       ADMM update per step (the scene's min_iters) to track resting forces. -->
+    <physics name="default" type="sorosimpp">
+      <max_step_size>0.0005</max_step_size>
+      <contact_margin>0.05</contact_margin>
+      <icf><max_iterations>40</max_iterations></icf>
+      <admm><max_iterations>1000</max_iterations><anderson>8</anderson></admm>
+    </physics>
+    <surface>
+      <contact><model>kelvin_voigt</model><stiffness>2.0e5</stiffness><damping>100</damping></contact>
+      <friction><coefficient>0.7</coefficient><rolling>0</rolling><spinning>0</spinning></friction>
+    </surface>
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane><normal>0 0 1</normal></plane>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <include>
+      <uri>../robots/soft_rod/soft_rod.urdf</uri>
+      <name>rod</name>
+      <pose>0 0 0.75 0 0 0</pose>
+      <base>floating</base>
+    </include>
+  </world>
+</sdf>

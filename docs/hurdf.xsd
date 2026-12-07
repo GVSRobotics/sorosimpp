@@ -1,0 +1,462 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  XML schema of a HURDF robot file, version 1.0 (docs/hurdf_spec.md). The <hurdf> and <loop>
+  parts are strict. The plain URDF parts take their children in any order, and accept the
+  common elements of other tools unchecked.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <!-- ===== Values ===== -->
+  <xs:simpleType name="numbers"><xs:list itemType="xs:double"/></xs:simpleType>
+  <xs:simpleType name="vector3"><xs:restriction base="numbers"><xs:length value="3"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="rgba"><xs:restriction base="numbers"><xs:length value="4"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="rgbOrRgba"><xs:restriction base="numbers"><xs:minLength value="3"/><xs:maxLength value="4"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="diagonal6"><xs:restriction base="numbers"><xs:length value="6"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="matrix6"><xs:restriction base="numbers"><xs:length value="36"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="sectionTensor"><xs:union memberTypes="diagonal6 matrix6"/></xs:simpleType>
+  <xs:simpleType name="numbersNotEmpty"><xs:restriction base="numbers"><xs:minLength value="1"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="positive"><xs:restriction base="xs:double"><xs:minExclusive value="0"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="nonNegative"><xs:restriction base="xs:double"><xs:minInclusive value="0"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="unitInterval"><xs:restriction base="nonNegative"><xs:maxInclusive value="1"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="order"><xs:restriction base="xs:integer"><xs:minInclusive value="-1"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="bit"><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="1"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="bits"><xs:list itemType="bit"/></xs:simpleType>
+  <xs:simpleType name="mask6"><xs:restriction base="bits"><xs:length value="6"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="boolean"><xs:restriction base="xs:string"><xs:enumeration value="true"/><xs:enumeration value="false"/></xs:restriction></xs:simpleType>
+
+  <xs:complexType name="originType">
+    <xs:attribute name="xyz" type="vector3"/>
+    <xs:attribute name="rpy" type="vector3"/>
+  </xs:complexType>
+  <xs:complexType name="linkRef"><xs:attribute name="link" type="xs:string" use="required"/></xs:complexType>
+  <xs:complexType name="axisType"><xs:attribute name="xyz" type="vector3" use="required"/></xs:complexType>
+
+  <!-- ===== Robot ===== -->
+  <xs:element name="robot">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="link" type="linkType"/>
+        <xs:element name="joint" type="jointType"/>
+        <xs:element name="loop" type="loopType"/>
+        <xs:element name="hurdf" type="robotExtension"/>
+        <xs:element name="material" type="urdfMaterial"/>
+        <xs:element name="transmission" type="xs:anyType"/>
+        <xs:element name="gazebo" type="xs:anyType"/>
+      </xs:choice>
+      <xs:attribute name="name" type="xs:string" use="required"/>
+      <xs:attribute name="version" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="urdfMaterial">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="color"><xs:complexType><xs:attribute name="rgba" type="rgba" use="required"/></xs:complexType></xs:element>
+      <xs:element name="texture"><xs:complexType><xs:attribute name="filename" type="xs:string" use="required"/></xs:complexType></xs:element>
+    </xs:choice>
+    <xs:attribute name="name" type="xs:string"/>
+  </xs:complexType>
+
+  <!-- ===== Link ===== -->
+  <xs:complexType name="linkType">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="inertial" type="inertialType"/>
+      <xs:element name="visual" type="visualType"/>
+      <xs:element name="collision" type="collisionType"/>
+      <xs:element name="hurdf" type="linkExtension"/>
+      <xs:element name="gravity" type="xs:anyType"/>
+    </xs:choice>
+    <xs:attribute name="name" type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="inertialType">
+    <xs:all>
+      <xs:element name="origin" type="originType" minOccurs="0"/>
+      <xs:element name="mass"><xs:complexType><xs:attribute name="value" type="nonNegative" use="required"/></xs:complexType></xs:element>
+      <xs:element name="inertia">
+        <xs:complexType>
+          <xs:attribute name="ixx" type="xs:double" use="required"/>
+          <xs:attribute name="ixy" type="xs:double" use="required"/>
+          <xs:attribute name="ixz" type="xs:double" use="required"/>
+          <xs:attribute name="iyy" type="xs:double" use="required"/>
+          <xs:attribute name="iyz" type="xs:double" use="required"/>
+          <xs:attribute name="izz" type="xs:double" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:all>
+  </xs:complexType>
+
+  <xs:group name="urdfShape">
+    <xs:choice>
+      <xs:element name="box"><xs:complexType><xs:attribute name="size" type="vector3" use="required"/></xs:complexType></xs:element>
+      <xs:element name="cylinder" type="radiusLength"/>
+      <xs:element name="sphere"><xs:complexType><xs:attribute name="radius" type="positive" use="required"/></xs:complexType></xs:element>
+      <xs:element name="mesh">
+        <xs:complexType>
+          <xs:attribute name="filename" type="xs:string" use="required"/>
+          <xs:attribute name="scale" type="vector3"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:choice>
+  </xs:group>
+  <xs:complexType name="radiusLength">
+    <xs:attribute name="radius" type="positive" use="required"/>
+    <xs:attribute name="length" type="positive" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="visualType">
+    <xs:all>
+      <xs:element name="origin" type="originType" minOccurs="0"/>
+      <xs:element name="geometry"><xs:complexType><xs:group ref="urdfShape"/></xs:complexType></xs:element>
+      <xs:element name="material" type="urdfMaterial" minOccurs="0"/>
+    </xs:all>
+    <xs:attribute name="name" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="collisionType">
+    <xs:all>
+      <xs:element name="origin" type="originType" minOccurs="0"/>
+      <xs:element name="geometry">
+        <xs:complexType>
+          <xs:choice>
+            <xs:group ref="urdfShape"/>
+            <xs:element name="capsule" type="radiusLength"/>
+            <xs:element name="ellipsoid"><xs:complexType><xs:attribute name="radii" type="vector3" use="required"/></xs:complexType></xs:element>
+            <xs:element name="cone" type="radiusLength"/>
+          </xs:choice>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="hurdf" minOccurs="0">
+        <xs:complexType>
+          <xs:all><xs:element name="contact" type="contactType" minOccurs="0"/></xs:all>
+          <xs:attribute name="version" type="versionType"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:all>
+    <xs:attribute name="name" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="contactType">
+    <xs:attribute name="model">
+      <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="hunt_crossley"/><xs:enumeration value="kelvin_voigt"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="stiffness" type="nonNegative"/>
+    <xs:attribute name="exponent" type="nonNegative"/>
+    <xs:attribute name="dissipation" type="nonNegative"/>
+    <xs:attribute name="damping" type="nonNegative"/>
+    <xs:attribute name="friction" type="nonNegative"/>
+    <xs:attribute name="rolling_friction" type="nonNegative"/>
+    <xs:attribute name="spinning_friction" type="nonNegative"/>
+    <xs:attribute name="stiction_velocity" type="nonNegative"/>
+    <xs:attribute name="stiction_angular_velocity" type="nonNegative"/>
+  </xs:complexType>
+
+  <xs:simpleType name="versionType"><xs:restriction base="xs:string"><xs:enumeration value="1.0"/></xs:restriction></xs:simpleType>
+
+  <xs:complexType name="linkExtension">
+    <xs:choice minOccurs="0">
+      <xs:element name="rigid" type="rigidType"/>
+      <xs:element name="deformable" type="deformableType"/>
+    </xs:choice>
+    <xs:attribute name="version" type="versionType"/>
+  </xs:complexType>
+
+  <xs:complexType name="crossSection">
+    <xs:attribute name="length" type="positive" use="required"/>
+    <xs:attribute name="radius" type="positive"/>
+    <xs:attribute name="radius_tip" type="positive"/>
+    <xs:attribute name="width" type="positive"/>
+    <xs:attribute name="width_tip" type="positive"/>
+    <xs:attribute name="height" type="positive"/>
+    <xs:attribute name="height_tip" type="positive"/>
+    <xs:attribute name="samples_axial" type="xs:positiveInteger"/>
+    <xs:attribute name="samples_radial" type="xs:positiveInteger"/>
+  </xs:complexType>
+
+  <xs:complexType name="rigidType">
+    <xs:all>
+      <xs:element name="geometry" type="crossSection"/>
+      <xs:element name="material"><xs:complexType><xs:attribute name="density" type="positive" use="required"/></xs:complexType></xs:element>
+    </xs:all>
+  </xs:complexType>
+
+  <xs:attributeGroup name="strainLists">
+    <xs:attribute name="twist" type="numbersNotEmpty" use="required"/>
+    <xs:attribute name="bend_y" type="numbersNotEmpty" use="required"/>
+    <xs:attribute name="bend_z" type="numbersNotEmpty" use="required"/>
+    <xs:attribute name="stretch" type="numbersNotEmpty" use="required"/>
+    <xs:attribute name="shear_y" type="numbersNotEmpty" use="required"/>
+    <xs:attribute name="shear_z" type="numbersNotEmpty" use="required"/>
+  </xs:attributeGroup>
+
+  <xs:complexType name="deformableType">
+    <xs:all>
+      <xs:element name="geometry" type="crossSection"/>
+      <xs:element name="material">
+        <xs:complexType>
+          <xs:attribute name="youngs_modulus" type="positive" use="required"/>
+          <xs:attribute name="poissons_ratio" type="xs:double" use="required"/>
+          <xs:attribute name="density" type="nonNegative" use="required"/>
+          <xs:attribute name="damping" type="nonNegative" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="section" minOccurs="0">
+        <xs:complexType>
+          <xs:all>
+            <xs:element name="inertia" type="sectionTensor" minOccurs="0"/>
+            <xs:element name="stiffness" type="sectionTensor" minOccurs="0"/>
+            <xs:element name="damping" type="sectionTensor" minOccurs="0"/>
+          </xs:all>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="discretization" minOccurs="0">
+        <xs:complexType>
+          <xs:all>
+            <xs:element name="orders" minOccurs="0">
+              <xs:complexType>
+                <xs:attribute name="twist" type="order"/>
+                <xs:attribute name="bend_y" type="order"/>
+                <xs:attribute name="bend_z" type="order"/>
+                <xs:attribute name="stretch" type="order"/>
+                <xs:attribute name="shear_y" type="order"/>
+                <xs:attribute name="shear_z" type="order"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:all>
+          <xs:attribute name="method">
+            <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="gvs"/></xs:restriction></xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="basis">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="legendre"/>
+                <xs:enumeration value="monomial"/>
+                <xs:enumeration value="fem_linear"/>
+                <xs:enumeration value="fem_quadratic"/>
+                <xs:enumeration value="fem_cubic"/>
+                <xs:enumeration value="hermite"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="num_elements" type="xs:positiveInteger"/>
+          <xs:attribute name="quadrature_points" type="xs:positiveInteger"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="rest_strain" minOccurs="0"><xs:complexType><xs:attributeGroup ref="strainLists"/></xs:complexType></xs:element>
+      <xs:element name="actuation" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence><xs:element name="actuator" type="rodActuator" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="collision" minOccurs="0">
+        <xs:complexType>
+          <xs:all><xs:element name="contact" type="contactType" minOccurs="0"/></xs:all>
+          <xs:attribute name="points">
+            <xs:simpleType>
+              <xs:union>
+                <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="2"/></xs:restriction></xs:simpleType>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:enumeration value="auto"/><xs:enumeration value="computational"/><xs:enumeration value="disks"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:union>
+            </xs:simpleType>
+          </xs:attribute>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="spacer_disks" minOccurs="0">
+        <xs:complexType>
+          <xs:attribute name="X" type="numbersNotEmpty" use="required"/>
+          <xs:attribute name="thickness" type="positive" use="required"/>
+          <xs:attribute name="width" type="positive" use="required"/>
+          <xs:attribute name="rgba" type="rgbOrRgba"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:all>
+  </xs:complexType>
+
+  <!-- ===== Actuators ===== -->
+  <xs:attributeGroup name="lineControl">
+    <xs:attribute name="name" type="xs:string"/>
+    <xs:attribute name="control">
+      <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="force"/><xs:enumeration value="length"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="unilateral" type="boolean"/>
+  </xs:attributeGroup>
+  <xs:attributeGroup name="straight">
+    <xs:attributeGroup ref="lineControl"/>
+    <xs:attribute name="input" type="xs:string"/>
+    <xs:attribute name="spring_stiffness" type="nonNegative"/>
+    <xs:attribute name="rest_length" type="positive"/>
+    <xs:attribute name="prestrain" type="xs:double"/>
+  </xs:attributeGroup>
+
+  <!-- On a soft link: routed (constant, linear, helicoidal) or straight. -->
+  <xs:complexType name="rodActuator">
+    <xs:choice>
+      <xs:element name="point" type="rodPoint" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="segment" maxOccurs="unbounded">
+        <xs:complexType><xs:sequence><xs:element name="point" type="rodPoint" minOccurs="2" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+      </xs:element>
+    </xs:choice>
+    <xs:attribute name="type" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="constant"/><xs:enumeration value="linear"/><xs:enumeration value="helicoidal"/><xs:enumeration value="straight"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="radius" type="xs:double"/>
+    <xs:attribute name="angle" type="xs:double"/>
+    <xs:attribute name="y0" type="xs:double"/>
+    <xs:attribute name="z0" type="xs:double"/>
+    <xs:attribute name="y1" type="xs:double"/>
+    <xs:attribute name="z1" type="xs:double"/>
+    <xs:attribute name="pitch" type="xs:double"/>
+    <xs:attribute name="handedness">
+      <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="left"/><xs:enumeration value="right"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attributeGroup ref="straight"/>
+  </xs:complexType>
+  <xs:complexType name="rodPoint">
+    <xs:attribute name="X" type="nonNegative" use="required"/>
+    <xs:attribute name="xyz" type="vector3"/>
+  </xs:complexType>
+
+  <xs:simpleType name="straightType"><xs:restriction base="xs:string"><xs:enumeration value="straight"/></xs:restriction></xs:simpleType>
+
+  <xs:complexType name="jointActuator">
+    <xs:choice>
+      <xs:element name="point" type="jointPoint" minOccurs="2" maxOccurs="unbounded"/>
+      <xs:element name="segment" maxOccurs="unbounded">
+        <xs:complexType><xs:sequence><xs:element name="point" type="jointPoint" minOccurs="2" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+      </xs:element>
+    </xs:choice>
+    <xs:attribute name="type" type="straightType" use="required"/>
+    <xs:attributeGroup ref="straight"/>
+  </xs:complexType>
+  <xs:complexType name="jointPoint">
+    <xs:attribute name="x" type="bit" use="required"/>
+    <xs:attribute name="xyz" type="vector3"/>
+  </xs:complexType>
+
+  <xs:complexType name="robotActuator">
+    <xs:choice>
+      <xs:element name="point" type="robotPoint" minOccurs="2" maxOccurs="unbounded"/>
+      <xs:element name="segment" maxOccurs="unbounded">
+        <xs:complexType><xs:sequence><xs:element name="point" type="robotPoint" minOccurs="2" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+      </xs:element>
+    </xs:choice>
+    <xs:attribute name="type" type="straightType" use="required"/>
+    <xs:attributeGroup ref="straight"/>
+    <xs:attribute name="passive" type="boolean"/>
+  </xs:complexType>
+  <xs:complexType name="robotPoint">
+    <xs:attribute name="link" type="xs:string"/>
+    <xs:attribute name="X" type="nonNegative"/>
+    <xs:attribute name="xyz" type="vector3"/>
+  </xs:complexType>
+
+  <!-- ===== Joint ===== -->
+  <xs:complexType name="jointType">
+    <xs:all>
+      <xs:element name="origin" type="originType" minOccurs="0"/>
+      <xs:element name="parent" type="linkRef"/>
+      <xs:element name="child" type="linkRef"/>
+      <xs:element name="axis" type="axisType" minOccurs="0"/>
+      <xs:element name="limit" minOccurs="0">
+        <xs:complexType>
+          <xs:attribute name="lower" type="xs:double"/>
+          <xs:attribute name="upper" type="xs:double"/>
+          <xs:attribute name="effort" type="xs:double"/>
+          <xs:attribute name="velocity" type="xs:double"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="dynamics" minOccurs="0">
+        <xs:complexType>
+          <xs:attribute name="damping" type="nonNegative"/>
+          <xs:attribute name="friction" type="xs:double"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="calibration" type="xs:anyType" minOccurs="0"/>
+      <xs:element name="safety_controller" type="xs:anyType" minOccurs="0"/>
+      <xs:element name="hurdf" minOccurs="0">
+        <xs:complexType>
+          <xs:choice minOccurs="0" maxOccurs="unbounded">
+            <xs:element name="limit"><xs:complexType><xs:attribute name="restitution" type="unitInterval"/></xs:complexType></xs:element>
+            <xs:element name="actuator" type="jointActuator"/>
+          </xs:choice>
+          <xs:attribute name="control">
+            <xs:simpleType>
+              <xs:restriction base="xs:string"><xs:enumeration value="passive"/><xs:enumeration value="motion"/><xs:enumeration value="effort"/></xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="version" type="versionType"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:all>
+    <xs:attribute name="name" type="xs:string" use="required"/>
+    <xs:attribute name="type" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="fixed"/><xs:enumeration value="revolute"/><xs:enumeration value="continuous"/>
+          <xs:enumeration value="prismatic"/><xs:enumeration value="spherical"/><xs:enumeration value="floating"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <!-- ===== Loop closure ===== -->
+  <xs:complexType name="loopEnd">
+    <xs:all><xs:element name="origin" type="originType" minOccurs="0"/></xs:all>
+    <xs:attribute name="name" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="loopType">
+    <xs:all>
+      <xs:element name="predecessor" type="loopEnd"/>
+      <xs:element name="successor" type="loopEnd"/>
+      <xs:element name="axis" type="axisType" minOccurs="0"/>
+    </xs:all>
+    <xs:attribute name="name" type="xs:string" use="required"/>
+    <xs:attribute name="type" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="fixed"/><xs:enumeration value="revolute"/><xs:enumeration value="continuous"/>
+          <xs:enumeration value="prismatic"/><xs:enumeration value="spherical"/><xs:enumeration value="custom"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="free" type="mask6"/>
+  </xs:complexType>
+
+  <!-- ===== Robot extension ===== -->
+  <xs:complexType name="robotExtension">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="zanna">
+        <xs:complexType>
+          <xs:attribute name="order" use="required">
+            <xs:simpleType><xs:restriction base="xs:integer"><xs:enumeration value="2"/><xs:enumeration value="4"/></xs:restriction></xs:simpleType>
+          </xs:attribute>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="point_wrench">
+        <xs:complexType>
+          <xs:all><xs:element name="origin" type="originType" minOccurs="0"/></xs:all>
+          <xs:attribute name="name" type="xs:string"/>
+          <xs:attribute name="link" type="xs:string" use="required"/>
+          <xs:attribute name="frame">
+            <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="world"/><xs:enumeration value="local"/></xs:restriction></xs:simpleType>
+          </xs:attribute>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="actuator" type="robotActuator"/>
+      <xs:element name="disable_collisions">
+        <xs:complexType>
+          <xs:attribute name="link1" type="xs:string" use="required"/>
+          <xs:attribute name="link2" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:choice>
+    <xs:attribute name="version" type="versionType"/>
+  </xs:complexType>
+</xs:schema>

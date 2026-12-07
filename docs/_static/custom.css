@@ -1,0 +1,35 @@
+/* Small additions on top of Furo. Colors come from the theme's variables,
+   so light and dark mode both work. */
+
+body {
+  --sd-color-primary: var(--color-brand-primary);
+  --sd-color-primary-highlight: var(--color-brand-content);
+  --sd-color-primary-text: var(--color-background-primary);
+  --sd-color-card-border: var(--color-background-border);
+  --sd-color-card-border-hover: var(--color-brand-primary);
+  --sd-color-tabs-label-active: var(--color-brand-primary);
+  --sd-color-tabs-label-hover: var(--color-brand-primary);
+  --sd-color-tabs-underline-active: var(--color-brand-primary);
+}
+
+h1 { letter-spacing: -0.02em; }
+
+/* Home page */
+.lead {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: var(--color-foreground-secondary);
+}
+.hero-button { margin-bottom: 1.5rem; border-radius: 8px; }
+
+.hero-image img, img.hero-image { border-radius: 10px; width: 100%; }
+
+.sd-card { border-radius: 10px; box-shadow: none !important; }
+.sd-card-title { font-size: 1.05rem; }
+
+div.highlight, .highlight pre { border-radius: 8px; }
+
+article table.docutils {
+  box-shadow: none;
+  border: 1px solid var(--color-background-border);
+}

@@ -1,0 +1,188 @@
+<?xml version="1.0"?>
+<!--
+  Baxter (models/robots/baxter_deformable: Rethink's URDF plus a passive soft
+  rod clamped in the right gripper whose tip closes onto the left gripper)
+  holding a fixed pose. Meshes come from package baxter_description
+  (RethinkRobotics/baxter_common, BSD), downloaded on first use into the user
+  asset cache. No contact pairs (no environment, no self-collision): as
+  closed_chain_crank, the scene steps through the contact path, which solves
+  the closure on the free dof.
+-->
+<sdf version="1.9">
+  <world name="baxter_deformable">
+    <physics name="default" type="sorosimpp"><max_step_size>0.002</max_step_size><formulation>compliant</formulation></physics>
+    <!-- ICF with rolling/spin friction (below) -->
+    <!-- Kelvin-Voigt contact (as cube_drop): its damping c*vn does not vanish
+       at small penetration, so resting objects and the rod pressed against
+       them settle instead of chattering. -->
+    <surface>
+      <contact><model>kelvin_voigt</model><stiffness>1.0e5</stiffness><damping>300</damping></contact>
+      <friction><coefficient>0.5</coefficient><rolling>5.0e-4</rolling><spinning>5.0e-4</spinning></friction>
+    </surface>
+    <!-- Floor (z = 0): catches objects pushed off the table. Baxter has no
+       collision shapes, so its pedestal does not touch it. -->
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane><normal>0 0 1</normal></plane>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <!-- Obstacles: Coal box primitives, world-fixed. A table in front of the
+       robot (top 0.4 x 0.7 m, surface at z = 0.75 m, centered at x = 0.65 m,
+       spanning x = 0.45-0.85 m: the near edge just past the pedestal at
+       x = 0.41 m, the far edge within the arms' reach) and a cuboid
+       standing on it. -->
+    <model name="table_top">
+      <static>true</static>
+      <pose>0.65 0 0.73 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box><size>0.4 0.7 0.04</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>0.4 0.7 0.04</size></box>
+          </geometry>
+          <material><diffuse>0.86 0.80 0.70 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_leg_1">
+      <static>true</static>
+      <pose>0.48 0.32 0.355 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box><size>0.04 0.04 0.71</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>0.04 0.04 0.71</size></box>
+          </geometry>
+          <material><diffuse>0.30 0.32 0.35 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_leg_2">
+      <static>true</static>
+      <pose>0.48 -0.32 0.355 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box><size>0.04 0.04 0.71</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>0.04 0.04 0.71</size></box>
+          </geometry>
+          <material><diffuse>0.30 0.32 0.35 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_leg_3">
+      <static>true</static>
+      <pose>0.82 0.32 0.355 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box><size>0.04 0.04 0.71</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>0.04 0.04 0.71</size></box>
+          </geometry>
+          <material><diffuse>0.30 0.32 0.35 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_leg_4">
+      <static>true</static>
+      <pose>0.82 -0.32 0.355 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box><size>0.04 0.04 0.71</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>0.04 0.04 0.71</size></box>
+          </geometry>
+          <material><diffuse>0.30 0.32 0.35 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <!-- Movable objects scattered on the table: free rigid bodies (6-dof
+       floating bases), each 1 mm above the surface (z = 0.75 m), so they
+       settle under gravity and can be pushed by the rod and the arms.
+       Clustered around x = 0.65 m, 1-4 cm apart, in the rod's path. The
+       cuboid (0.1 x 0.1 x 0.2 m) stays at x <= 0.70 m: the rod's start
+       shape hangs down to z = 0.905 m around x = 0.75-0.88 m, above the
+       other (lower) objects but not the cuboid's 0.95 m top. -->
+    <include>
+      <uri>../objects/cuboid/cuboid.urdf</uri>
+      <name>cuboid</name>
+      <pose>0.6 0 0.851 0 0 0</pose>
+      <base>floating</base>
+    </include>
+    <include>
+      <uri>../objects/block/block.urdf</uri>
+      <name>block</name>
+      <pose>0.73 -0.09 0.781 0 0 0.5</pose>
+      <base>floating</base>
+    </include>
+    <include>
+      <uri>../objects/can/can.urdf</uri>
+      <name>can</name>
+      <pose>0.72 0.09 0.811 0 0 0</pose>
+      <base>floating</base>
+    </include>
+    <include>
+      <uri>../objects/sphere/sphere.urdf</uri>
+      <name>sphere</name>
+      <pose>0.58 -0.16 0.821 0 0 0</pose>
+      <base>floating</base>
+    </include>
+    <include>
+      <uri>../objects/cone/cone.urdf</uri>
+      <name>cone</name>
+      <pose>0.6 0.24 0.781 0 0 0</pose>
+      <base>floating</base>
+    </include>
+    <!-- Raised so the pedestal (its mesh reaches z = -0.924 m in the base
+       frame) stands just above the floor. -->
+    <include>
+      <uri>../robots/baxter_deformable/baxter_deformable.urdf</uri>
+      <name>baxter</name>
+      <pose>0 0 0.925 0 0 0</pose>
+      <self_collide>false</self_collide>
+    </include>
+    <!-- The arm and head joints hold commanded angles; the rod is passive. -->
+    <joint_control>
+      <motion joint="baxter/head_pan"/>
+      <motion joint="baxter/left_s0"/>
+      <motion joint="baxter/left_s1"/>
+      <motion joint="baxter/left_e0"/>
+      <motion joint="baxter/left_e1"/>
+      <motion joint="baxter/left_w0"/>
+      <motion joint="baxter/left_w1"/>
+      <motion joint="baxter/left_w2"/>
+      <motion joint="baxter/right_s0"/>
+      <motion joint="baxter/right_s1"/>
+      <motion joint="baxter/right_e0"/>
+      <motion joint="baxter/right_e1"/>
+      <motion joint="baxter/right_w0"/>
+      <motion joint="baxter/right_w1"/>
+      <motion joint="baxter/right_w2"/>
+    </joint_control>
+  </world>
+</sdf>

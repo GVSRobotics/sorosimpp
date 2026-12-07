@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- Rigid solid ball for the rod_ball_rolling scene (rolling and spinning friction): radius 80 mm,
+     mass 0.5 kg (a light plastic ball), inertia 2/5 m R^2 = 1.28e-3 kg m^2 about its
+     centre. The octants have two colours, so that rolling and spinning show in the viewer. Base it on a floating joint (world file base="floating"). -->
+<robot name="ball">
+  <link name="ball">
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.00128" ixy="0" ixz="0" iyy="0.00128" iyz="0" izz="0.00128"/>
+    </inertial>
+    <visual>
+      <geometry><mesh filename="meshes/ball.obj"/></geometry>
+    </visual>
+    <collision>
+      <geometry><sphere radius="0.08"/></geometry>
+    </collision>
+  </link>
+</robot>

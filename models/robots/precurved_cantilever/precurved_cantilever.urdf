@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!--
+  Cantilevered soft rod along +x with a built-in downward rest curvature
+  (rest_strain bend_y = 3 1/m), so its stress-free shape already droops: placed
+  above a floor, gravity presses it into gentle multi-point contact without the
+  bending energy a straight cantilever would store. Circular, L = 0.3 m,
+  r = 2 cm, E = 0.2 MPa, eta = 2e3 Pa s, Legendre order 1, 8 Gauss points.
+-->
+<robot name="precurved_cantilever">
+  <link name="base"/>
+  <joint name="mount" type="fixed">
+    <parent link="base"/>
+    <child link="rod"/>
+  </joint>
+  <link name="rod">
+    <hurdf>
+      <deformable>
+        <geometry length="0.3" radius="0.02"/>
+        <material youngs_modulus="2.0e5" poissons_ratio="0.45" density="1100" damping="2.0e3"/>
+        <discretization basis="legendre" quadrature_points="8">
+          <orders twist="1" bend_y="1" bend_z="1" stretch="1" shear_y="1" shear_z="1"/>
+        </discretization>
+        <rest_strain twist="0" bend_y="3" bend_z="0" stretch="1" shear_y="0" shear_z="0"/>
+        <collision points="computational"/>
+      </deformable>
+    </hurdf>
+  </link>
+</robot>

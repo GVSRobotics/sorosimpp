@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="planar_rod_drop">
+    <physics name="default" type="sorosimpp">
+      <max_step_size>0.001</max_step_size>
+      <formulation>ncp</formulation>
+      <contact_margin>0.02</contact_margin>
+      <speculative_margin>0.001</speculative_margin>
+      <admm><max_iterations>3000</max_iterations><anderson>8</anderson><tolerance>1e-6</tolerance></admm>
+    </physics>
+    <surface>
+      <contact><model>kelvin_voigt</model><stiffness>3e5</stiffness><damping>100</damping></contact>
+      <friction><coefficient>0.5</coefficient><rolling>0</rolling><spinning>0</spinning></friction>
+    </surface>
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane><normal>0 0 1</normal></plane>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <include>
+      <uri>../robots/planar_rod/planar_rod.urdf</uri>
+      <name>rod</name>
+      <pose>0 0 0.75 0 0 0</pose>
+      <self_collide>false</self_collide>
+    </include>
+  </world>
+</sdf>

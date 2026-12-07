@@ -1,0 +1,5 @@
+newmtl light
+Kd 0.95 0.93 0.88
+
+newmtl dark
+Kd 0.75 0.15 0.05

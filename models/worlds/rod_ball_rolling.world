@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<!--
+  Rolling and spinning friction. A rigid ball (R = 80 mm, 0.5 kg)
+  rests on the floor; a free soft rod (0.5 m, r = 20 mm), inclined 30 deg and
+  offset 40 mm sideways from the ball's centre, is released with its upper end at (-0.05, 0.04, 0.555) m (lands nearly straight, so it rolls freely without rolling resistance; the landing is sensitive to this pose). The rod slides
+  down across the ball's top off-centre, which spins the ball about the vertical
+  and pushes it sideways so it rolls; the rod lands and rolls on the floor.
+  With rolling and spin resistance (mu_roll, mu_spin) both bodies come to rest;
+  with mu_roll = mu_spin = 0 (scene argument noroll) they keep rolling/spinning.
+  NCP: rigid, plastic, with the rolling/spinning cone.
+-->
+<sdf version="1.9">
+  <world name="rod_ball_rolling">
+    <physics name="default" type="sorosimpp">
+      <max_step_size>0.001</max_step_size>
+      <formulation>ncp</formulation>
+      <contact_margin>0.02</contact_margin>
+      <speculative_margin>0.001</speculative_margin>
+      <admm><max_iterations>10000</max_iterations><anderson>8</anderson><tolerance>1e-6</tolerance><rolling_spinning_resistance>true</rolling_spinning_resistance></admm>
+    </physics>
+    <surface>
+      <contact><model>kelvin_voigt</model><stiffness>3e5</stiffness><damping>0</damping></contact>
+      <friction>
+        <coefficient>0.5</coefficient>
+        <stiction_velocity>0.05</stiction_velocity>
+        <rolling>0.002</rolling>
+        <spinning>0.002</spinning>
+      </friction>
+    </surface>
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane><normal>0 0 1</normal></plane>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <include>
+      <uri>../objects/ball/ball.urdf</uri>
+      <name>ball</name>
+      <pose>0 0 0.08 0 0 0</pose>
+      <base>floating</base>
+      <self_collide>false</self_collide>
+      <mesh_colors>true</mesh_colors>
+    </include>
+    <include>
+      <uri>../robots/rolling_rod/rolling_rod.urdf</uri>
+      <name>rod</name>
+      <pose>-0.05 0.04 0.555 0 0.5235987755982988 0</pose>
+      <base>floating</base>
+      <self_collide>false</self_collide>
+    </include>
+  </world>
+</sdf>

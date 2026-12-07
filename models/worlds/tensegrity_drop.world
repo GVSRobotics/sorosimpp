@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!-- The soft-strut tensegrity prism dropped, slightly tilted, from 0.35 m onto
+     a floor: gravity, contact on the struts (ICF, Kelvin-Voigt floor). The
+     cables' springs and the struts' elasticity absorb the landing. The rolling and
+     spinning resistance matters: the cables attach on the struts' axes, so nothing else
+     stops a strut that the floor spins about its own axis, and its tiny axial inertia lets
+     it reach 200 rad/s, where the velocity terms that the integrator takes explicitly gain
+     energy at this time step. -->
+<sdf version="1.9">
+  <world name="tensegrity_drop">
+    <physics name="default" type="sorosimpp">
+      <max_step_size>0.0005</max_step_size>
+      <contact_margin>0.02</contact_margin>
+      <icf><max_iterations>40</max_iterations></icf>
+    </physics>
+    <surface>
+      <contact><model>kelvin_voigt</model><stiffness>5.0e4</stiffness><damping>50</damping></contact>
+      <friction><coefficient>0.6</coefficient><rolling>1.0e-3</rolling><spinning>1.0e-3</spinning></friction>
+    </surface>
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane><normal>0 0 1</normal></plane>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <include>
+      <uri>../robots/tensegrity_prism/tensegrity_prism.urdf</uri>
+      <name>prism</name>
+      <pose>0 0 0.05 0.25 0.15 0</pose>
+    </include>
+  </world>
+</sdf>

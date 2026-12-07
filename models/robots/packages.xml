@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!--
+  Robot packages that are not kept in this repository (their meshes are large):
+  each is downloaded on first use, by a sparse git clone of `path` from
+  `repository`, into the per-user asset cache (parsing/PackageMap.hpp), where
+  package://<name>/... finds it. Add a robot by adding a line.
+
+    name        the package:// name (and the cache folder)
+    title       shown when asking to download
+    repository  git repository holding the package
+    path        the package's folder inside that repository
+    license     the package's license, as its repository states it
+    size        approximate download size, shown when asking
+-->
+<packages>
+  <package name="a1_description" title="Unitree A1" license="BSD-3-Clause" size="9 MB"
+           repository="https://github.com/unitreerobotics/unitree_ros.git" path="robots/a1_description"/>
+  <package name="h1_description" title="Unitree H1" license="BSD-3-Clause" size="80 MB"
+           repository="https://github.com/unitreerobotics/unitree_ros.git" path="robots/h1_description"/>
+  <package name="baxter_description" title="Rethink Baxter" license="BSD" size="35 MB"
+           repository="https://github.com/RethinkRobotics/baxter_common.git" path="baxter_description"/>
+  <package name="fr3_meshes" title="Franka FR3 arm meshes" license="Apache-2.0" size="27 MB"
+           repository="https://github.com/frankaemika/franka_description.git" path="meshes/robots/fr3"/>
+  <package name="franka_hand_meshes" title="Franka Hand meshes" license="Apache-2.0" size="1 MB"
+           repository="https://github.com/frankaemika/franka_description.git" path="meshes/robot_ee/franka_hand_white"/>
+</packages>

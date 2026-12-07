@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<!-- A solid ball, radius 18 mm, 20 g. -->
+<robot name="ball">
+  <link name="ball">
+    <inertial>
+      <mass value="0.02"/>
+      <inertia ixx="2.592e-6" iyy="2.592e-6" izz="2.592e-6" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <visual><geometry><sphere radius="0.018"/></geometry></visual>
+    <collision><geometry><sphere radius="0.018"/></geometry></collision>
+  </link>
+</robot>

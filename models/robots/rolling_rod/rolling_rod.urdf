@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!-- Free soft rod for the rod_ball_rolling scene (rolling and spinning friction): L = 0.5 m, radius 20 mm,
+     the shared rod material. All six strain modes, global Legendre basis.
+     Base it on a floating joint (world file base="floating"). -->
+<robot name="rolling_rod">
+  <link name="base"/>
+  <joint name="mount" type="fixed"><parent link="base"/><child link="rod"/></joint>
+  <link name="rod"><hurdf><deformable>
+    <geometry length="0.5" radius="0.02"/>
+    <material youngs_modulus="5e5" poissons_ratio="0.49" density="1000" damping="2000"/>
+    <discretization basis="legendre" quadrature_points="9">
+      <orders twist="7" bend_y="7" bend_z="7" stretch="7" shear_y="7" shear_z="7"/>
+    </discretization>
+    <collision points="16"/>
+  </deformable></hurdf></link>
+</robot>

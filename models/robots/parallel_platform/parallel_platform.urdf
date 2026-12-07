@@ -1,0 +1,122 @@
+<?xml version="1.0"?>
+<!--
+  Hybrid parallel robot of Mathew et al. 2025 (IJRR, Sec. 6.1.1, Fig. 13): three
+  soft pillars (1.5 x 3 x 15 cm, E = 1 MPa, nu = 0.5, eta = 1e4 Pa s,
+  rho = 1000 kg/m^3; Legendre basis, cubic angular and linear axial/shear
+  strains) carrying a rigid equilateral-triangle platform (side 20 cm, 1 cm
+  thick) through passive spherical joints. Pillar 1 stands on the ground;
+  pillars 2 and 3 hang from the platform's other two edge midpoints and close
+  onto the ground through revolute closures (free about the closure frame's
+  z). 63 dof, 10 closure multipliers. Frames and inertia follow the reference
+  model (3LeggedPlatform.mat).
+
+    ground - pillar1 - spherical - platform
+                                      |- spherical - pillar2 ~ closure to ground
+                                      `- spherical - pillar3 ~ closure to ground
+
+  One point wrench acts on the platform's center of mass, in world axes.
+-->
+<robot name="parallel_platform">
+  <hurdf>
+    <point_wrench name="platform_load" link="platform" frame="world">
+      <origin xyz="0.057735026918962574 0 0"/>
+    </point_wrench>
+    <!-- The pillars overlap the plate at the spherical joints. -->
+    <disable_collisions link1="platform" link2="pillar1"/>
+    <disable_collisions link1="platform" link2="pillar2"/>
+    <disable_collisions link1="platform" link2="pillar3"/>
+  </hurdf>
+
+  <link name="ground"/>
+
+  <!-- Pillar 1: on the ground, its axis (local x) along world z. -->
+  <joint name="pillar1_mount" type="fixed">
+    <origin rpy="0 -1.5707963267948966 -1.5707963267948966"/>
+    <parent link="ground"/>
+    <child link="pillar1"/>
+  </joint>
+  <link name="pillar1">
+    <hurdf>
+      <deformable>
+        <geometry length="0.15" width="0.015" height="0.03"/>
+        <material youngs_modulus="1.0e6" poissons_ratio="0.5" density="1000" damping="1.0e4"/>
+        <discretization basis="legendre" quadrature_points="5">
+          <orders twist="3" bend_y="3" bend_z="3" stretch="1" shear_y="1" shear_z="1"/>
+        </discretization>
+        <collision points="computational"/>
+      </deformable>
+    </hurdf>
+  </link>
+
+  <!-- spherical (3 rotations) is a HURDF joint type, not a URDF one: URDF tools reject it. -->
+  <!-- The platform: its local x from the base edge (x = 0) to the apex. -->
+  <joint name="platform_joint" type="spherical">
+    <origin rpy="1.5707963267948966 0 1.5707963267948966"/>
+    <parent link="pillar1"/>
+    <child link="platform"/>
+  </joint>
+  <link name="platform">
+    <inertial>
+      <origin xyz="0.057735026918962574 0 0"/>
+      <mass value="0.17320508075688776"/>
+      <inertia ixx="0.000577351610184316" ixy="0" ixz="0"
+               iyy="0.000290118510267787" iyz="0" izz="0.000577350269189626"/>
+    </inertial>
+    <visual>
+      <geometry><mesh filename="meshes/platform.obj"/></geometry>
+      <material name="blue"><color rgba="0.25 0.45 0.85 1"/></material>
+    </visual>
+    <collision>
+      <geometry><mesh filename="meshes/platform.obj"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Pillars 2 and 3 hang from the other two edge midpoints. -->
+  <joint name="pillar2_joint" type="spherical">
+    <origin xyz="0.086602540378443865 0.05 0" rpy="0 1.5707963267948966 -0.52359877559829893"/>
+    <parent link="platform"/>
+    <child link="pillar2"/>
+  </joint>
+  <link name="pillar2">
+    <hurdf>
+      <deformable>
+        <geometry length="0.15" width="0.015" height="0.03"/>
+        <material youngs_modulus="1.0e6" poissons_ratio="0.5" density="1000" damping="1.0e4"/>
+        <discretization basis="legendre" quadrature_points="5">
+          <orders twist="3" bend_y="3" bend_z="3" stretch="1" shear_y="1" shear_z="1"/>
+        </discretization>
+        <collision points="computational"/>
+      </deformable>
+    </hurdf>
+  </link>
+
+  <joint name="pillar3_joint" type="spherical">
+    <origin xyz="0.086602540378443865 -0.05 0" rpy="0 1.5707963267948966 -2.6179938779914944"/>
+    <parent link="platform"/>
+    <child link="pillar3"/>
+  </joint>
+  <link name="pillar3">
+    <hurdf>
+      <deformable>
+        <geometry length="0.15" width="0.015" height="0.03"/>
+        <material youngs_modulus="1.0e6" poissons_ratio="0.5" density="1000" damping="1.0e4"/>
+        <discretization basis="legendre" quadrature_points="5">
+          <orders twist="3" bend_y="3" bend_z="3" stretch="1" shear_y="1" shear_z="1"/>
+        </discretization>
+        <collision points="computational"/>
+      </deformable>
+    </hurdf>
+  </link>
+
+  <!-- Revolute closures: ground point (reference A) to pillar tip (B). -->
+  <loop name="closure2" type="revolute">
+    <predecessor name="ground"><origin xyz="0.086602540378443865 0.05 0" rpy="0 1.5707963267948966 -0.52359877559829893"/></predecessor>
+    <successor name="pillar2"/>
+    <axis xyz="0 0 1"/>
+  </loop>
+  <loop name="closure3" type="revolute">
+    <predecessor name="ground"><origin xyz="0.086602540378443865 -0.05 0" rpy="0 1.5707963267948966 -2.6179938779914944"/></predecessor>
+    <successor name="pillar3"/>
+    <axis xyz="0 0 1"/>
+  </loop>
+</robot>

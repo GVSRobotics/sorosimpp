@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- The precurved cantilever over a floor 5 cm below its base. -->
+<sdf version="1.9">
+  <world name="precurved_cantilever">
+    <model name="floor">
+      <static>true</static>
+      <pose>0 0 -0.05 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane><normal>0 0 1</normal></plane>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <include><uri>../robots/precurved_cantilever/precurved_cantilever.urdf</uri><name>rod</name></include>
+  </world>
+</sdf>

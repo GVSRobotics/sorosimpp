@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!--
+  Free Kirchhoff rod (torsion, two bendings, stretch; no shear): circular,
+  L = 0.675 m, r = 1.5 cm, E = 0.5 MPa, Kelvin-Voigt damping 1.2e4 Pa s,
+  global 4th-order Legendre strain basis (10 Gauss points). Collision geometries
+  on the default dual discretization (2 x the computational points, equally
+  spaced).
+-->
+<robot name="kirchhoff_rod">
+  <link name="base"/>
+  <joint name="mount" type="fixed">
+    <parent link="base"/>
+    <child link="rod"/>
+  </joint>
+  <link name="rod">
+    <hurdf>
+      <deformable>
+        <geometry length="0.675" radius="0.015" samples_axial="60" samples_radial="32"/>
+        <material youngs_modulus="0.5e6" poissons_ratio="0.45" density="1400" damping="1.2e4"/>
+        <discretization basis="legendre" num_elements="1" quadrature_points="10">
+          <orders twist="4" bend_y="4" bend_z="4" stretch="4" shear_y="-1" shear_z="-1"/>
+        </discretization>
+        <collision points="auto"/>
+      </deformable>
+    </hurdf>
+  </link>
+</robot>

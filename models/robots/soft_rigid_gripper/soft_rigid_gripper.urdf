@@ -1,0 +1,232 @@
+<?xml version="1.0"?>
+<!--
+  Soft-rigid underactuated gripper, HURDF (see docs/hurdf_spec.md),
+  after Hussain et al. (RA-L 2018): a fixed palm with three symmetric fingers at 120 deg.
+  Each finger: three rigid phalanges joined by soft flexure hinges, each flexure a
+  constant-strain Cosserat rod (a thin plate, bending only) along the back of the finger.
+  The phalanges are tapered: each end face is flat over the flexure thickness (flush
+  with the flexure), then bevelled 30 deg up to the front face, so facing phalanges
+  leave a V gap on the palm side. One tendon per finger runs on the palm
+  side, through the phalanges: from a hole in the palm it enters each phalanx at its
+  proximal bevel and leaves at its distal bevel (the routing points are on the bevelled
+  faces), and is anchored in the last phalanx. The three tendons share the input
+  "tendon" (one motor), so one pull closes all three fingers. Finger frames: x along the
+  finger, z toward the palm center (the front).
+  Generated geometry (lengths in m): flexures 0.010 long, 0.016 x 0.0040 section, E = 3.0e+07 Pa;
+  phalanges 0.040 0.032 0.024 (back), 0.018 x 0.012 section; tendon 0.0085 in front of the flexures;
+  finger bases at radius 0.0600, each finger leaning 15 deg outward at rest.
+-->
+<robot name="soft_rigid_gripper">
+  <link name="palm">
+    <inertial><mass value="0.2"/><inertia ixx="1e-4" iyy="1e-4" izz="1e-4" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><origin xyz="0 0 -0.006"/><geometry><cylinder radius="0.072" length="0.012"/></geometry>
+      <material name="palm"><color rgba="0.35 0.37 0.40 1"/></material></visual>
+    <collision><origin xyz="0 0 -0.006"/><geometry><cylinder radius="0.072" length="0.012"/></geometry></collision>
+  </link>
+  <link name="f0_mount"/>
+  <joint name="f0_mount_joint" type="fixed"><parent link="palm"/><child link="f0_mount"/><origin xyz="0.060000 0.000000 0" rpy="0 0 0.000000"/></joint>
+  <link name="f0_flex1">
+    <hurdf><deformable>
+      <geometry length="0.0100" width="0.0160" height="0.0040"/>
+      <material youngs_modulus="3.000e+07" poissons_ratio="0.45" density="1200" damping="2.0e3"/>
+      <discretization basis="legendre" quadrature_points="2">
+        <orders twist="-1" bend_y="0" bend_z="-1" stretch="-1" shear_y="-1" shear_z="-1"/>
+      </discretization>
+    </deformable></hurdf>
+  </link>
+  <joint name="f0_flex1_joint" type="fixed"><parent link="f0_mount"/><child link="f0_flex1"/><origin xyz="0 0 0" rpy="0 -1.3089969390 0"/></joint>
+  <link name="f0_phal1">
+    <inertial><origin xyz="0.0200 0 0.00372"/><mass value="0.00877238"/>
+      <inertia ixx="3.42123e-07" iyy="1.10177e-06" izz="1.23336e-06" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><geometry><mesh filename="meshes/phalanx1.obj"/></geometry>
+      <material name="phalanx"><color rgba="0.85 0.55 0.20 1"/></material></visual>
+    <collision><geometry><mesh filename="meshes/phalanx1.obj"/></geometry></collision>
+  </link>
+  <joint name="f0_phal1_joint" type="fixed"><parent link="f0_flex1"/><child link="f0_phal1"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+  <link name="f0_end1"/>
+  <joint name="f0_end1_joint" type="fixed"><parent link="f0_phal1"/><child link="f0_end1"/><origin xyz="0.0400 0 0" rpy="0 0 0"/></joint>
+  <link name="f0_flex2">
+    <hurdf><deformable>
+      <geometry length="0.0100" width="0.0160" height="0.0040"/>
+      <material youngs_modulus="3.000e+07" poissons_ratio="0.45" density="1200" damping="2.0e3"/>
+      <discretization basis="legendre" quadrature_points="2">
+        <orders twist="-1" bend_y="0" bend_z="-1" stretch="-1" shear_y="-1" shear_z="-1"/>
+      </discretization>
+    </deformable></hurdf>
+  </link>
+  <joint name="f0_flex2_joint" type="fixed"><parent link="f0_end1"/><child link="f0_flex2"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+  <link name="f0_phal2">
+    <inertial><origin xyz="0.0160 0 0.00365"/><mass value="0.00687158"/>
+      <inertia ixx="2.67992e-07" iyy="5.61415e-07" izz="6.64489e-07" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><geometry><mesh filename="meshes/phalanx2.obj"/></geometry>
+      <material name="phalanx"><color rgba="0.85 0.55 0.20 1"/></material></visual>
+    <collision><geometry><mesh filename="meshes/phalanx2.obj"/></geometry></collision>
+  </link>
+  <joint name="f0_phal2_joint" type="fixed"><parent link="f0_flex2"/><child link="f0_phal2"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+  <link name="f0_end2"/>
+  <joint name="f0_end2_joint" type="fixed"><parent link="f0_phal2"/><child link="f0_end2"/><origin xyz="0.0320 0 0" rpy="0 0 0"/></joint>
+  <link name="f0_flex3">
+    <hurdf><deformable>
+      <geometry length="0.0100" width="0.0160" height="0.0040"/>
+      <material youngs_modulus="3.000e+07" poissons_ratio="0.45" density="1200" damping="2.0e3"/>
+      <discretization basis="legendre" quadrature_points="2">
+        <orders twist="-1" bend_y="0" bend_z="-1" stretch="-1" shear_y="-1" shear_z="-1"/>
+      </discretization>
+    </deformable></hurdf>
+  </link>
+  <joint name="f0_flex3_joint" type="fixed"><parent link="f0_end2"/><child link="f0_flex3"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+  <link name="f0_phal3">
+    <inertial><origin xyz="0.0120 0 0.00351"/><mass value="0.00497078"/>
+      <inertia ixx="1.9386e-07" iyy="2.4095e-07" izz="3.15512e-07" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><geometry><mesh filename="meshes/phalanx3.obj"/></geometry>
+      <material name="phalanx"><color rgba="0.85 0.55 0.20 1"/></material></visual>
+    <collision><geometry><mesh filename="meshes/phalanx3.obj"/></geometry></collision>
+  </link>
+  <joint name="f0_phal3_joint" type="fixed"><parent link="f0_flex3"/><child link="f0_phal3"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+  <link name="f1_mount"/>
+  <joint name="f1_mount_joint" type="fixed"><parent link="palm"/><child link="f1_mount"/><origin xyz="-0.030000 0.051962 0" rpy="0 0 2.094395"/></joint>
+  <link name="f1_flex1">
+    <hurdf><deformable>
+      <geometry length="0.0100" width="0.0160" height="0.0040"/>
+      <material youngs_modulus="3.000e+07" poissons_ratio="0.45" density="1200" damping="2.0e3"/>
+      <discretization basis="legendre" quadrature_points="2">
+        <orders twist="-1" bend_y="0" bend_z="-1" stretch="-1" shear_y="-1" shear_z="-1"/>
+      </discretization>
+    </deformable></hurdf>
+  </link>
+  <joint name="f1_flex1_joint" type="fixed"><parent link="f1_mount"/><child link="f1_flex1"/><origin xyz="0 0 0" rpy="0 -1.3089969390 0"/></joint>
+  <link name="f1_phal1">
+    <inertial><origin xyz="0.0200 0 0.00372"/><mass value="0.00877238"/>
+      <inertia ixx="3.42123e-07" iyy="1.10177e-06" izz="1.23336e-06" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><geometry><mesh filename="meshes/phalanx1.obj"/></geometry>
+      <material name="phalanx"><color rgba="0.85 0.55 0.20 1"/></material></visual>
+    <collision><geometry><mesh filename="meshes/phalanx1.obj"/></geometry></collision>
+  </link>
+  <joint name="f1_phal1_joint" type="fixed"><parent link="f1_flex1"/><child link="f1_phal1"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+  <link name="f1_end1"/>
+  <joint name="f1_end1_joint" type="fixed"><parent link="f1_phal1"/><child link="f1_end1"/><origin xyz="0.0400 0 0" rpy="0 0 0"/></joint>
+  <link name="f1_flex2">
+    <hurdf><deformable>
+      <geometry length="0.0100" width="0.0160" height="0.0040"/>
+      <material youngs_modulus="3.000e+07" poissons_ratio="0.45" density="1200" damping="2.0e3"/>
+      <discretization basis="legendre" quadrature_points="2">
+        <orders twist="-1" bend_y="0" bend_z="-1" stretch="-1" shear_y="-1" shear_z="-1"/>
+      </discretization>
+    </deformable></hurdf>
+  </link>
+  <joint name="f1_flex2_joint" type="fixed"><parent link="f1_end1"/><child link="f1_flex2"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+  <link name="f1_phal2">
+    <inertial><origin xyz="0.0160 0 0.00365"/><mass value="0.00687158"/>
+      <inertia ixx="2.67992e-07" iyy="5.61415e-07" izz="6.64489e-07" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><geometry><mesh filename="meshes/phalanx2.obj"/></geometry>
+      <material name="phalanx"><color rgba="0.85 0.55 0.20 1"/></material></visual>
+    <collision><geometry><mesh filename="meshes/phalanx2.obj"/></geometry></collision>
+  </link>
+  <joint name="f1_phal2_joint" type="fixed"><parent link="f1_flex2"/><child link="f1_phal2"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+  <link name="f1_end2"/>
+  <joint name="f1_end2_joint" type="fixed"><parent link="f1_phal2"/><child link="f1_end2"/><origin xyz="0.0320 0 0" rpy="0 0 0"/></joint>
+  <link name="f1_flex3">
+    <hurdf><deformable>
+      <geometry length="0.0100" width="0.0160" height="0.0040"/>
+      <material youngs_modulus="3.000e+07" poissons_ratio="0.45" density="1200" damping="2.0e3"/>
+      <discretization basis="legendre" quadrature_points="2">
+        <orders twist="-1" bend_y="0" bend_z="-1" stretch="-1" shear_y="-1" shear_z="-1"/>
+      </discretization>
+    </deformable></hurdf>
+  </link>
+  <joint name="f1_flex3_joint" type="fixed"><parent link="f1_end2"/><child link="f1_flex3"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+  <link name="f1_phal3">
+    <inertial><origin xyz="0.0120 0 0.00351"/><mass value="0.00497078"/>
+      <inertia ixx="1.9386e-07" iyy="2.4095e-07" izz="3.15512e-07" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><geometry><mesh filename="meshes/phalanx3.obj"/></geometry>
+      <material name="phalanx"><color rgba="0.85 0.55 0.20 1"/></material></visual>
+    <collision><geometry><mesh filename="meshes/phalanx3.obj"/></geometry></collision>
+  </link>
+  <joint name="f1_phal3_joint" type="fixed"><parent link="f1_flex3"/><child link="f1_phal3"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+  <link name="f2_mount"/>
+  <joint name="f2_mount_joint" type="fixed"><parent link="palm"/><child link="f2_mount"/><origin xyz="-0.030000 -0.051962 0" rpy="0 0 4.188790"/></joint>
+  <link name="f2_flex1">
+    <hurdf><deformable>
+      <geometry length="0.0100" width="0.0160" height="0.0040"/>
+      <material youngs_modulus="3.000e+07" poissons_ratio="0.45" density="1200" damping="2.0e3"/>
+      <discretization basis="legendre" quadrature_points="2">
+        <orders twist="-1" bend_y="0" bend_z="-1" stretch="-1" shear_y="-1" shear_z="-1"/>
+      </discretization>
+    </deformable></hurdf>
+  </link>
+  <joint name="f2_flex1_joint" type="fixed"><parent link="f2_mount"/><child link="f2_flex1"/><origin xyz="0 0 0" rpy="0 -1.3089969390 0"/></joint>
+  <link name="f2_phal1">
+    <inertial><origin xyz="0.0200 0 0.00372"/><mass value="0.00877238"/>
+      <inertia ixx="3.42123e-07" iyy="1.10177e-06" izz="1.23336e-06" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><geometry><mesh filename="meshes/phalanx1.obj"/></geometry>
+      <material name="phalanx"><color rgba="0.85 0.55 0.20 1"/></material></visual>
+    <collision><geometry><mesh filename="meshes/phalanx1.obj"/></geometry></collision>
+  </link>
+  <joint name="f2_phal1_joint" type="fixed"><parent link="f2_flex1"/><child link="f2_phal1"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+  <link name="f2_end1"/>
+  <joint name="f2_end1_joint" type="fixed"><parent link="f2_phal1"/><child link="f2_end1"/><origin xyz="0.0400 0 0" rpy="0 0 0"/></joint>
+  <link name="f2_flex2">
+    <hurdf><deformable>
+      <geometry length="0.0100" width="0.0160" height="0.0040"/>
+      <material youngs_modulus="3.000e+07" poissons_ratio="0.45" density="1200" damping="2.0e3"/>
+      <discretization basis="legendre" quadrature_points="2">
+        <orders twist="-1" bend_y="0" bend_z="-1" stretch="-1" shear_y="-1" shear_z="-1"/>
+      </discretization>
+    </deformable></hurdf>
+  </link>
+  <joint name="f2_flex2_joint" type="fixed"><parent link="f2_end1"/><child link="f2_flex2"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+  <link name="f2_phal2">
+    <inertial><origin xyz="0.0160 0 0.00365"/><mass value="0.00687158"/>
+      <inertia ixx="2.67992e-07" iyy="5.61415e-07" izz="6.64489e-07" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><geometry><mesh filename="meshes/phalanx2.obj"/></geometry>
+      <material name="phalanx"><color rgba="0.85 0.55 0.20 1"/></material></visual>
+    <collision><geometry><mesh filename="meshes/phalanx2.obj"/></geometry></collision>
+  </link>
+  <joint name="f2_phal2_joint" type="fixed"><parent link="f2_flex2"/><child link="f2_phal2"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+  <link name="f2_end2"/>
+  <joint name="f2_end2_joint" type="fixed"><parent link="f2_phal2"/><child link="f2_end2"/><origin xyz="0.0320 0 0" rpy="0 0 0"/></joint>
+  <link name="f2_flex3">
+    <hurdf><deformable>
+      <geometry length="0.0100" width="0.0160" height="0.0040"/>
+      <material youngs_modulus="3.000e+07" poissons_ratio="0.45" density="1200" damping="2.0e3"/>
+      <discretization basis="legendre" quadrature_points="2">
+        <orders twist="-1" bend_y="0" bend_z="-1" stretch="-1" shear_y="-1" shear_z="-1"/>
+      </discretization>
+    </deformable></hurdf>
+  </link>
+  <joint name="f2_flex3_joint" type="fixed"><parent link="f2_end2"/><child link="f2_flex3"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+  <link name="f2_phal3">
+    <inertial><origin xyz="0.0120 0 0.00351"/><mass value="0.00497078"/>
+      <inertia ixx="1.9386e-07" iyy="2.4095e-07" izz="3.15512e-07" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><geometry><mesh filename="meshes/phalanx3.obj"/></geometry>
+      <material name="phalanx"><color rgba="0.85 0.55 0.20 1"/></material></visual>
+    <collision><geometry><mesh filename="meshes/phalanx3.obj"/></geometry></collision>
+  </link>
+  <joint name="f2_phal3_joint" type="fixed"><parent link="f2_flex3"/><child link="f2_phal3"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+  <hurdf>
+    <actuator type="straight" name="f0_tendon" input="tendon">
+      <point link="palm" xyz="0.051200 0.000000 0"/>
+      <point link="f0_phal1" xyz="0.00375 0 0.00850"/>
+      <point link="f0_phal1" xyz="0.03625 0 0.00850"/>
+      <point link="f0_phal2" xyz="0.00375 0 0.00850"/>
+      <point link="f0_phal2" xyz="0.02825 0 0.00850"/>
+      <point link="f0_phal3" xyz="0.00375 0 0.00850"/>
+    </actuator>
+    <actuator type="straight" name="f1_tendon" input="tendon">
+      <point link="palm" xyz="-0.025600 0.044341 0"/>
+      <point link="f1_phal1" xyz="0.00375 0 0.00850"/>
+      <point link="f1_phal1" xyz="0.03625 0 0.00850"/>
+      <point link="f1_phal2" xyz="0.00375 0 0.00850"/>
+      <point link="f1_phal2" xyz="0.02825 0 0.00850"/>
+      <point link="f1_phal3" xyz="0.00375 0 0.00850"/>
+    </actuator>
+    <actuator type="straight" name="f2_tendon" input="tendon">
+      <point link="palm" xyz="-0.025600 -0.044341 0"/>
+      <point link="f2_phal1" xyz="0.00375 0 0.00850"/>
+      <point link="f2_phal1" xyz="0.03625 0 0.00850"/>
+      <point link="f2_phal2" xyz="0.00375 0 0.00850"/>
+      <point link="f2_phal2" xyz="0.02825 0 0.00850"/>
+      <point link="f2_phal3" xyz="0.00375 0 0.00850"/>
+    </actuator>
+  </hurdf>
+</robot>

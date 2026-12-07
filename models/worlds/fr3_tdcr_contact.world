@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<!--
+  Contact scene (models/robots/fr3_tdcr): the Franka FR3, mounted on the
+  floor plane, carries the spacer-disk TDCR on a 107 mm spacer and presses it
+  onto that plane. Only the TDCR (its rod cells and disks) collides; the arm
+  has no collision shapes and the TDCR no self-contact. The arm joints follow
+  commands and the three tendons are length-controlled, unilateral
+  (apps/scenes/fr3_tdcr_contact.cpp).
+-->
+<sdf version="1.9">
+  <world name="fr3_tdcr_contact">
+    <!-- ICF: under the sustained dragging contact rigid NCP (the `ncp` argument) keeps the
+       TDCR jittering after the arm stops; ICF settles and runs ~2x faster. -->
+    <physics name="default" type="sorosimpp">
+      <max_step_size>0.001</max_step_size>
+      <formulation>compliant</formulation>
+      <contact_margin>0.01</contact_margin>
+      <icf><max_iterations>40</max_iterations></icf>
+      <admm><max_iterations>4000</max_iterations><anderson>8</anderson></admm>
+    </physics>
+    <surface>
+      <contact><model>kelvin_voigt</model><stiffness>3e5</stiffness><damping>30</damping></contact>
+      <friction><coefficient>0.3</coefficient><rolling>0</rolling><spinning>0</spinning></friction>
+    </surface>
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane><normal>0 0 1</normal></plane>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <include>
+      <uri>../robots/fr3_tdcr/fr3_tdcr.urdf</uri>
+      <name>fr3</name>
+      <self_collide>false</self_collide>
+      <mesh_colors>true</mesh_colors>
+    </include>
+    <joint_control>
+      <motion joint="fr3/fr3_joint1"/>
+      <motion joint="fr3/fr3_joint2"/>
+      <motion joint="fr3/fr3_joint3"/>
+      <motion joint="fr3/fr3_joint4"/>
+      <motion joint="fr3/fr3_joint5"/>
+      <motion joint="fr3/fr3_joint6"/>
+      <motion joint="fr3/fr3_joint7"/>
+    </joint_control>
+  </world>
+</sdf>

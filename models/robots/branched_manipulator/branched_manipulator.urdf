@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<!--
+  Branched rigid-soft manipulator: revolute joint (effort-controlled) -> rigid
+  link (0.4 m steel rod) -> spherical joint (motion-controlled) -> soft rod,
+  plus a second soft rod welded to the rigid link's midpoint, carrying two
+  straight cables (offset along local y and local z). Both soft rods taper,
+  rectangular, Legendre order 1 per strain component. The tests' shared robot
+  (tests/demo_linkage.hpp).
+
+    revolute - rigid_link - spherical - soft_body
+                    `- branch (cables)
+-->
+<robot name="branched_manipulator">
+  <link name="world"/>
+
+  <joint name="revolute" type="revolute">
+    <parent link="world"/>
+    <child link="rigid_link"/>
+    <axis xyz="0 0 1"/>
+    <hurdf control="effort"/>
+  </joint>
+
+  <link name="rigid_link">
+    <hurdf>
+      <rigid>
+        <geometry length="0.4" radius="0.02"/>
+        <material density="7800"/>
+      </rigid>
+    </hurdf>
+    <!-- Drawn between the two joints (along z); its inertia is a rod along x. -->
+    <visual>
+      <origin xyz="0 0 0.2"/>
+      <geometry><cylinder radius="0.02" length="0.4"/></geometry>
+      <material name="steel"><color rgba="0.6 0.62 0.66 1"/></material>
+    </visual>
+  </link>
+
+  <!-- spherical (3 rotations) is a HURDF joint type, not a URDF one: URDF tools reject it. -->
+  <joint name="spherical" type="spherical">
+    <origin xyz="0 0 0.4"/>
+    <parent link="rigid_link"/>
+    <child link="soft_body"/>
+    <hurdf control="motion"/>
+  </joint>
+
+  <link name="soft_body">
+    <hurdf>
+      <deformable>
+        <geometry length="0.3" width="0.02" width_tip="0.01" height="0.03" height_tip="0.015"/>
+        <material youngs_modulus="1.0e6" poissons_ratio="0.45" density="1100" damping="1.0e3"/>
+        <discretization basis="legendre" quadrature_points="5">
+          <orders twist="1" bend_y="1" bend_z="1" stretch="1" shear_y="1" shear_z="1"/>
+        </discretization>
+      </deformable>
+    </hurdf>
+  </link>
+
+  <joint name="branch_mount" type="fixed">
+    <origin xyz="0 0 0.2"/>
+    <parent link="rigid_link"/>
+    <child link="branch"/>
+  </joint>
+
+  <link name="branch">
+    <hurdf>
+      <deformable>
+        <geometry length="0.3" width="0.02" width_tip="0.01" height="0.03" height_tip="0.015"/>
+        <material youngs_modulus="1.0e6" poissons_ratio="0.45" density="1100" damping="1.0e3"/>
+        <discretization basis="legendre" quadrature_points="5">
+          <orders twist="1" bend_y="1" bend_z="1" stretch="1" shear_y="1" shear_z="1"/>
+        </discretization>
+        <actuation>
+          <actuator type="constant" radius="0.012" angle="0"/>
+          <actuator type="constant" radius="0.012" angle="90"/>
+        </actuation>
+      </deformable>
+    </hurdf>
+  </link>
+</robot>

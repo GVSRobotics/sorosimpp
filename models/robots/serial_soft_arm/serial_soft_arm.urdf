@@ -1,0 +1,115 @@
+<?xml version="1.0"?>
+<!--
+  Hybrid serial robot of Mathew et al. 2025 ("Analytical derivatives of
+  strain-based dynamic model for hybrid soft-rigid robots", Sec. 5.1.1): seven
+  motion-controlled revolute joints (axes alternating local x / z), each
+  carrying its own circular rigid link (r = 0.06 m, its own length and
+  density), ending in a passive tapered soft Kirchhoff rod (no shear),
+  Legendre order 4 on torsion, both bendings and stretch (20 dof). Lengths,
+  densities and the joint pre-rotations are the reference model's own
+  (SerialRobot.mat); its pre-rotations are 1.57 rad, not pi/2.
+-->
+<robot name="serial_soft_arm">
+  <link name="base"/>
+
+  <joint name="joint1" type="revolute">
+    <origin rpy="0 -1.57 0"/>
+    <parent link="base"/>
+    <child link="link1"/>
+    <axis xyz="1 0 0"/>
+    <hurdf control="motion"/>
+  </joint>
+  <link name="link1">
+    <hurdf><rigid><geometry length="0.2722" radius="0.06"/><material density="1851.688309"/></rigid></hurdf>
+    <visual><origin xyz="0.1361 0 0" rpy="0 1.5707963267948966 0"/><geometry><cylinder radius="0.06" length="0.2722"/></geometry></visual>
+  </link>
+
+  <joint name="joint2" type="revolute">
+    <origin xyz="0.2722 0 0" rpy="0 0 1.57"/>
+    <parent link="link1"/>
+    <child link="link2"/>
+    <axis xyz="0 0 1"/>
+    <hurdf control="motion"/>
+  </joint>
+  <link name="link2">
+    <hurdf><rigid><geometry length="0.12" radius="0.06"/><material density="2377.730640"/></rigid></hurdf>
+    <visual><origin xyz="0.06 0 0" rpy="0 1.5707963267948966 0"/><geometry><cylinder radius="0.06" length="0.12"/></geometry></visual>
+  </link>
+
+  <joint name="joint3" type="revolute">
+    <origin xyz="0.12 0 0"/>
+    <parent link="link2"/>
+    <child link="link3"/>
+    <axis xyz="1 0 0"/>
+    <hurdf control="motion"/>
+  </joint>
+  <link name="link3">
+    <hurdf><rigid><geometry length="0.107" radius="0.06"/><material density="3563.814674"/></rigid></hurdf>
+    <visual><origin xyz="0.0535 0 0" rpy="0 1.5707963267948966 0"/><geometry><cylinder radius="0.06" length="0.107"/></geometry></visual>
+  </link>
+
+  <joint name="joint4" type="revolute">
+    <origin xyz="0.107 0 0" rpy="0 0 1.57"/>
+    <parent link="link3"/>
+    <child link="link4"/>
+    <axis xyz="0 0 1"/>
+    <hurdf control="motion"/>
+  </joint>
+  <link name="link4">
+    <hurdf><rigid><geometry length="0.1" radius="0.06"/><material density="1832.103285"/></rigid></hurdf>
+    <visual><origin xyz="0.05 0 0" rpy="0 1.5707963267948966 0"/><geometry><cylinder radius="0.06" length="0.1"/></geometry></visual>
+  </link>
+
+  <joint name="joint5" type="revolute">
+    <origin xyz="0.1 0 0"/>
+    <parent link="link4"/>
+    <child link="link5"/>
+    <axis xyz="1 0 0"/>
+    <hurdf control="motion"/>
+  </joint>
+  <link name="link5">
+    <hurdf><rigid><geometry length="0.088" radius="0.06"/><material density="2257.357657"/></rigid></hurdf>
+    <visual><origin xyz="0.044 0 0" rpy="0 1.5707963267948966 0"/><geometry><cylinder radius="0.06" length="0.088"/></geometry></visual>
+  </link>
+
+  <joint name="joint6" type="revolute">
+    <origin xyz="0.088 0 0" rpy="0 0 -0.75"/>
+    <parent link="link5"/>
+    <child link="link6"/>
+    <axis xyz="0 0 1"/>
+    <hurdf control="motion"/>
+  </joint>
+  <link name="link6">
+    <hurdf><rigid><geometry length="0.1" radius="0.06"/><material density="1423.366866"/></rigid></hurdf>
+    <visual><origin xyz="0.05 0 0" rpy="0 1.5707963267948966 0"/><geometry><cylinder radius="0.06" length="0.1"/></geometry></visual>
+  </link>
+
+  <joint name="joint7" type="revolute">
+    <origin xyz="0.1 0 0"/>
+    <parent link="link6"/>
+    <child link="link7"/>
+    <axis xyz="1 0 0"/>
+    <hurdf control="motion"/>
+  </joint>
+  <link name="link7">
+    <hurdf><rigid><geometry length="0.165" radius="0.06"/><material density="188.054694"/></rigid></hurdf>
+    <visual><origin xyz="0.0825 0 0" rpy="0 1.5707963267948966 0"/><geometry><cylinder radius="0.06" length="0.165"/></geometry></visual>
+  </link>
+
+  <joint name="tip_mount" type="fixed">
+    <origin xyz="0.165 0 0"/>
+    <parent link="link7"/>
+    <child link="soft_tip"/>
+  </joint>
+  <link name="soft_tip">
+    <hurdf>
+      <deformable>
+        <geometry length="0.5" radius="0.015" radius_tip="0.005"/>
+        <material youngs_modulus="1.0e6" poissons_ratio="0.5" density="1000" damping="1.0e4"/>
+        <discretization basis="legendre" quadrature_points="5">
+          <orders twist="4" bend_y="4" bend_z="4" stretch="4" shear_y="-1" shear_z="-1"/>
+        </discretization>
+      </deformable>
+    </hurdf>
+  </link>
+</robot>
