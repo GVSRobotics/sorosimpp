@@ -9,7 +9,8 @@ foreach(example
     length_control
     derivatives
     simulation_class
-    external_force)
+    external_force
+    underwater_trident)
   add_executable(example_${example} ${example}.cpp)
   target_link_libraries(example_${example} PRIVATE sorosimpp sorosimpp_build_options)
   target_compile_definitions(example_${example} PRIVATE MODELS_DIR="${PROJECT_SOURCE_DIR}/models/")

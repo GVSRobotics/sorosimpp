@@ -57,6 +57,16 @@ namespace sorosimpp
                         const std::vector<int>& child_links = {});
             };
 
+            // A weighted fluid sample, expressed through its offset from a joint tip.
+            struct FluidSample
+            {
+                EIGEN_MAKE_ALIGNED_OPERATOR_NEW
+                Matrix6d Ad_inv = Matrix6d::Identity();
+                Vector3d position = Vector3d::Zero(); // sample origin in joint-tip axes, m
+                double displaced_mass = 0.0;
+                Vector3d drag = Vector3d::Zero(); // kg/m, including quadrature weight
+            };
+
             struct JointNode
             {
                 EIGEN_MAKE_ALIGNED_OPERATOR_NEW
@@ -67,7 +77,9 @@ namespace sorosimpp
                 Matrix4d g_offset;  // Fixed transform from parent frame to this joint.
                 bool is_offset;      // True when g_offset should be applied.
                 Matrix6d Adoffinv;  // Precomputed Adjoint_SE3(inverse_SE3(g_offset)).
-                Matrix6d M;         // Inertia at X = 1.
+                Matrix6d M;         // Structural inertia at X = 1.
+                Matrix6d added_mass = Matrix6d::Zero();
+                std::vector<FluidSample, Eigen::aligned_allocator<FluidSample>> fluid_samples;
                 int q_start;         // First global q entry owned by this joint.
                 int n_dof;          // Number of generalized coordinates.
                 int col_end = 0;     // J nonzero only on [0, col_end): max q_start + n_dof over self and ancestors.
@@ -171,6 +183,12 @@ namespace sorosimpp
             int zanna_order; // Zanna collocation order (2 or 4).
 
             double T_BS;   // Baumgarte stabilization time constant.
+
+            // kg/m^3; zero disables fluid effects. Set before precompute_joints().
+            double fluid_density = 0.0;
+            // Rebuild fluid samples after changing density or per-link coefficients.
+            // Does not change topology or invalidate LinkageData sizes.
+            void precompute_hydrodynamics();
 
             bool has_gravity;  // True when gravity is enabled.
             Vector3d gravity_vector; // Linear gravity vector.

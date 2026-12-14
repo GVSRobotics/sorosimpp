@@ -10,7 +10,8 @@ namespace sorosimpp
           build_a1_trot_scene, build_a1_soft_trot_scene, build_h1_stand_scene, build_continuum_arm_scene,
           build_tensegrity_drop_scene, build_spacer_disk_rod_scene, build_parallel_platform_scene,
           build_plectoneme_scene, build_three_rod_drop_scene, build_rod_ball_rolling_scene, build_pendulum_impacts_scene,
-          build_cantilever_on_cylinder_scene, build_soft_rod_drop_scene;
+          build_cantilever_on_cylinder_scene, build_soft_rod_drop_scene,
+          build_underwater_trident_scene, build_underwater_buoyancy_scene;
 
     const std::vector<SceneEntry>& scene_registry()
     {
@@ -114,6 +115,26 @@ namespace sorosimpp
               {"t_twist", Number, "2", "[s] (friction: 3)"},
               {"t_approach", Number, "3", "[s] (friction: 5)"},
               {"t_hold", Number, "3", "[s]"}}},
+            {"underwater_trident",
+             "Underwater Trident",
+             "60 rpm motor, curved hooks and three tapered flexible filaments; guided axial swimming",
+             build_underwater_trident_scene,
+             {{"rpm", Number, "60", "shaft speed [rpm]"},
+              {"rho", Number, "1000", "fluid density [kg/m^3]"},
+              {"E", Number, "661900", "filament Young's modulus [Pa]"},
+              {"gauss", Number, "3", "Gauss points per element"},
+              {"drag", Number, "1", "drag multiplier"},
+              {"added", Number, "1", "added-inertia multiplier"},
+              {"buoyancy", Number, "1", "0 disables buoyancy"}}},
+            {"underwater_buoyancy",
+             "Underwater buoyancy",
+             "900, 1000 and 1100 kg/m^3 bodies: rise, float and sink in stationary water",
+             build_underwater_buoyancy_scene,
+             {{"rho", Number, "1000", "fluid density [kg/m^3]"},
+              {"initial_speed", Number, "0", "initial vertical speed [m/s]"},
+              {"drag", Number, "1", "drag multiplier"},
+              {"added", Number, "1", "added-inertia multiplier"},
+              {"buoyancy", Number, "1", "0 disables buoyancy"}}},
             {"three_rod_drop", "Three soft rods",
              "three soft rods dropped onto the floor and each other",
              build_three_rod_drop_scene, {}},

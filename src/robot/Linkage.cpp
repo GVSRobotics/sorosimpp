@@ -130,6 +130,7 @@ namespace sorosimpp
         n_loop_closures = 0;
         n_lambda = 0;
         T_BS = 0.01;
+        fluid_density = 0.0;
         has_gravity = false;
         gravity_vector.setZero();
         update_gravity_twist();
@@ -506,6 +507,7 @@ namespace sorosimpp
 
             rod_last_joint[i] = parent_joint;
         }
+        precompute_hydrodynamics();
         n_tree_joints = n_joints;
 
         if (!straight_actuators.empty())

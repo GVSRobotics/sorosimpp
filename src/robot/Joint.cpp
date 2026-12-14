@@ -198,7 +198,7 @@ Joint::Joint(bool is_rigid,
                 dof(dof),
                 zanna_order(2)
 {
-    if (is_rigid || dof < 0 || Phi_Z.size() == 0 || Phi_Z.rows() != DOF || Phi_Z.cols() != dof)
+    if (is_rigid || dof < 0 || Phi_Z.rows() != DOF || Phi_Z.cols() != dof)
         throw std::invalid_argument("Joint: a strain joint needs a 6 x dof basis Phi_Z");
 
     set_length(Delta_X);
@@ -228,7 +228,7 @@ Joint::Joint(bool is_rigid,
                 dof(dof),
                 zanna_order(4)
 {
-    if (is_rigid || dof < 0 || Phi_Z1.size() == 0 || Phi_Z2.size() == 0 || Phi_Z1.rows() != DOF
+    if (is_rigid || dof < 0 || Phi_Z1.rows() != DOF
         || Phi_Z1.cols() != dof || Phi_Z2.rows() != DOF || Phi_Z2.cols() != dof)
         throw std::invalid_argument("Joint: a strain joint needs 6 x dof bases Phi_Z1 and Phi_Z2");
 

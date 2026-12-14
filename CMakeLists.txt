@@ -107,6 +107,7 @@ add_library(sorosimpp STATIC
   src/robot/Joint.cpp
   src/robot/RoutedActuator.cpp
   src/robot/StraightActuator.cpp
+  src/robot/Hydrodynamics.cpp
   src/robot/Linkage.cpp
   src/robot/LinkageData.cpp
   src/robot/Rod.cpp

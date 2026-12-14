@@ -417,6 +417,17 @@ public:
     Geometry           geometry{};
     MaterialProperties material{};
 
+    // Fully submerged circular sections. Dimensionless coefficients in local x,y,z.
+    struct Hydrodynamics
+    {
+        EIGEN_MAKE_ALIGNED_OPERATOR_NEW
+        bool enabled = true;
+        bool buoyancy = true;
+        Eigen::Vector3d added_mass = Eigen::Vector3d(0.0, 0.6, 0.6);
+        Eigen::Vector3d drag = Eigen::Vector3d(0.0, 1.1, 1.1);
+    };
+    Hydrodynamics hydrodynamics;
+
     // Rigid only. Zero()/Identity() (the defaults)
     Eigen::Matrix<double, 6, 6> M          = Eigen::Matrix<double, 6, 6>::Zero();
     Eigen::Matrix4d             g_inertia  = Eigen::Matrix4d::Identity(); // URDF's <inertial><origin>: joint-to-COM transform
@@ -451,8 +462,13 @@ public:
                              const std::optional<Eigen::Matrix<double, 6, 6>>& b) {
             return a.has_value() == b.has_value() && (!a || *a == *b);
         };
-        return is_soft == other.is_soft && geometry == other.geometry && material == other.material &&
-               same(section_inertia, other.section_inertia) && same(section_stiffness, other.section_stiffness) &&
+        return hydrodynamics.enabled == other.hydrodynamics.enabled &&
+               hydrodynamics.buoyancy == other.hydrodynamics.buoyancy &&
+               hydrodynamics.added_mass == other.hydrodynamics.added_mass &&
+               hydrodynamics.drag == other.hydrodynamics.drag && is_soft == other.is_soft &&
+               geometry == other.geometry && material == other.material &&
+               same(section_inertia, other.section_inertia) &&
+               same(section_stiffness, other.section_stiffness) &&
                same(section_damping, other.section_damping);
     }
     bool operator!=(const Link& other) const { return !(*this == other); }

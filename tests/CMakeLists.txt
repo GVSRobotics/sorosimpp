@@ -31,6 +31,7 @@ set(SOROSIMPP_TESTS
   test_idbackwardpass
   test_idforwardpass
   test_idforwardpass_multithreading
+  test_hydrodynamics
   test_inertia_tensor
   test_joint_limits
   test_joints
@@ -87,6 +88,7 @@ if(TARGET sorosimulate)
     tdcr_grasp
     tensegrity_drop
     three_rod_drop
+    underwater_trident
   )
   foreach(scene IN LISTS SOROSIMPP_SCENES)
     add_test(NAME scene_${scene} COMMAND sorosimulate ${scene} nogui)

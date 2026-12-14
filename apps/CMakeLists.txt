@@ -31,6 +31,7 @@ if(SOROSIMPP_HAVE_VIEWER)
     scenes/cantilever_on_cylinder.cpp
     scenes/continuum_arm.cpp
     scenes/soft_rod_drop.cpp
+    scenes/underwater_trident.cpp
     scenes/three_rod_drop.cpp
     scenes/parallel_platform.cpp
     scenes/spacer_disk_rod.cpp

@@ -1,5 +1,7 @@
 #include "sorosimpp/algorithms/mechanics/BackwardPass.hpp"
 
+#include "HydrodynamicsInternal.hpp"
+
 #include <stdexcept>
 #include <string>
 
@@ -30,12 +32,13 @@ namespace sorosimpp
         }
 
         // The joint body's own wrench: inertia + Coriolis - gravity.
-        Vector6d body_wrench(const Matrix6d& M, const Vector6d& etad, const Vector6d& Meta,
-                             const Matrix6d& coadj_eta, const Matrix4d& g, const Vector6d& gravity_twist)
+        Vector6d body_wrench(const Matrix6d& M, const Matrix6d& structural_mass, const Vector6d& etad,
+                             const Vector6d& Meta, const Matrix6d& coadj_eta, const Matrix4d& g,
+                             const Vector6d& gravity_twist)
         {
             Vector6d F = M*etad;
             F.noalias() += coadj_eta*Meta;
-            F.noalias() -= M*local_gravity(g, gravity_twist);
+            F.noalias() -= structural_mass * local_gravity(g, gravity_twist);
             return F;
         }
 
@@ -112,9 +115,13 @@ namespace sorosimpp
                                LinkageData::BackwardPass& backward,
                                GeneralizedData& gen)
         {
-            const Vector6d Meta = node.M*global.eta;
+            const Matrix6d inertia = node.M + node.added_mass;
+            const Vector6d Meta = inertia * global.eta;
             const Matrix6d coadj_eta = coadjoint_se3(global.eta);
-            const Vector6d F_k = body_wrench(node.M, global.etad, Meta, coadj_eta, global.g, gravity_twist);
+            const Vector6d G_local = local_gravity(global.g, gravity_twist);
+            Vector6d F_k =
+                body_wrench(inertia, node.M, global.etad, Meta, coadj_eta, global.g, gravity_twist);
+            F_k += fluid_load(node, global.eta, G_local);
             // backward.F_C already holds the children's wrenches and this joint's applied wrenches (add_applied_wrenches).
             const Vector6d F_C = F_k + backward.F_C;
             backward.F_C.noalias() = local.Adginv.transpose()*F_C;
@@ -152,11 +159,15 @@ namespace sorosimpp
                                        GeneralizedData& gen,
                                        int n_dof)
         {
-            const Vector6d Meta = node.M*global.eta;
+            const Matrix6d inertia = node.M + node.added_mass;
+            const Vector6d Meta = inertia * global.eta;
             const Matrix6d coadj_eta = coadjoint_se3(global.eta);
-            const Vector6d F_k = body_wrench(node.M, global.etad, Meta, coadj_eta, global.g, gravity_twist);
+            const Vector6d G_local = local_gravity(global.g, gravity_twist);
+            Vector6d F_k =
+                body_wrench(inertia, node.M, global.etad, Meta, coadj_eta, global.g, gravity_twist);
+            F_k += fluid_load(node, global.eta, G_local);
 
-            const Matrix6d N = coadj_eta*node.M + coadjointbar_se3(Meta);
+            const Matrix6d N = coadj_eta * inertia + coadjointbar_se3(Meta);
 
             const Vector6d G = local_gravity(global.g, gravity_twist); //local gravity twist
             const Matrix6d MAdG = node.M*adjoint_se3(G);
@@ -164,14 +175,21 @@ namespace sorosimpp
             // Own-joint contribution to d(F_k)/d(q, qd, qdd), still at this
             // joint's own tip (X=1); added on top of whatever children
             // already pushed in there via to_parent_jacobian.
-            backward.dF_C_dq.noalias()  += node.M*global.A;   // d(etad)/dq = A
+            backward.dF_C_dq.noalias() += inertia * global.A; // d(etad)/dq = A
             backward.dF_C_dq.noalias()  += N*global.R;        // d(eta)/dq = R
             backward.dF_C_dq.noalias()  -= MAdG*global.J;    // gravity's own g(q)-dependence
 
-            backward.dF_C_dqd.noalias() += node.M*global.Y;   // d(etad)/dqd = Y
+            backward.dF_C_dqd.noalias() += inertia * global.Y; // d(etad)/dqd = Y
             backward.dF_C_dqd.noalias() += N*global.J;        // d(eta)/dqd = J
 
-            backward.dF_C_dqdd.noalias() += node.M*global.J;  // d(etad)/dqdd = J
+            backward.dF_C_dqdd.noalias() += (node.M + node.added_mass) * global.J; // d(etad)/dqdd = J
+
+            Matrix6d fluid_velocity, fluid_gravity;
+            fluid_load(node, global.eta, G_local, &fluid_velocity, &fluid_gravity);
+            backward.dF_C_dq.noalias() += fluid_velocity * global.R;
+            const Matrix6d fluid_pose = fluid_gravity * adjoint_se3(G_local);
+            backward.dF_C_dq.noalias() += fluid_pose * global.J;
+            backward.dF_C_dqd.noalias() += fluid_velocity * global.J;
 
             // Own F_k, still tip frame. backward.F_C/dF_C_dq already hold the
             // children's wrenches and this joint's applied wrenches (add_applied_wrenches).
@@ -257,16 +275,21 @@ namespace sorosimpp
                                        LinkageData::BackwardPass& backward,
                                        GeneralizedData& gen)
         {
-            const Vector6d Meta = node.M*global.eta;
+            const Matrix6d inertia = node.M + node.added_mass;
+            const Vector6d Meta = inertia * global.eta;
             const Matrix6d coadj_eta = coadjoint_se3(global.eta);
-            const Vector6d F_k = body_wrench(node.M, global.etad, Meta, coadj_eta, global.g, gravity_twist);
+            const Vector6d G_local = local_gravity(global.g, gravity_twist);
+            Vector6d F_k =
+                body_wrench(inertia, node.M, global.etad, Meta, coadj_eta, global.g, gravity_twist);
+            F_k += fluid_load(node, global.eta, G_local);
 
             // dF_C/dqdd on [0, col_end) only: covers M's lower triangle (mirrored after)
             const int c = node.col_end;
             auto dF = backward.dF_C_dqdd.leftCols(c);
             auto scratch = backward.scratch.leftCols(c);
-            dF.noalias() += node.M*global.J.leftCols(c);   // d(etad)/dqdd = J
-            // backward.F_C already holds the children's wrenches and this joint's applied wrenches (add_applied_wrenches).
+            dF.noalias() += (node.M + node.added_mass) * global.J.leftCols(c); // d(etad)/dqdd = J
+            // backward.F_C already holds the children's wrenches and this joint's applied wrenches
+            // (add_applied_wrenches).
             backward.F_C.noalias() += F_k;
 
             const Matrix6d co_adg = local.Adginv.transpose();
@@ -308,7 +331,7 @@ namespace sorosimpp
             const int c = node.col_end; // covers M's lower triangle, mirrored after
             auto dF = backward.dF_C_dqdd.leftCols(c);
             auto scratch = backward.scratch.leftCols(c);
-            dF.noalias() += node.M*global.J.leftCols(c); // d(etad)/dqdd = J
+            dF.noalias() += (node.M + node.added_mass) * global.J.leftCols(c); // d(etad)/dqdd = J
 
             const Matrix6d co_adg = local.Adginv.transpose();
             scratch.noalias() = co_adg*dF;
@@ -465,6 +488,7 @@ namespace sorosimpp
             const Vector6d G = local_gravity(global.g, gravity_twist); // local gravity twist
             // backward.F_C already holds the children's wrenches and this joint's applied wrenches (add_applied_wrenches).
             backward.F_C.noalias() -= node.M*G;
+            backward.F_C += fluid_load(node, Vector6d::Zero(), G);
 
             backward.F_C = local.Adginv.transpose()*backward.F_C;
             accumulate_ID_projection(node, local, backward.F_C, gen);
@@ -485,7 +509,12 @@ namespace sorosimpp
             // this joint's tip. backward.F_C/dF_C_dq already hold the children's
             // wrenches and this joint's applied wrenches (add_applied_wrenches).
             backward.dF_C_dq.noalias() -= MAdG*global.J;
+            Matrix6d fluid_gravity;
+            fluid_load(node, Vector6d::Zero(), G, nullptr, &fluid_gravity);
+            const Matrix6d fluid_pose = fluid_gravity * adjoint_se3(G);
+            backward.dF_C_dq.noalias() += fluid_pose * global.J;
             backward.F_C.noalias() -= node.M*G;
+            backward.F_C += fluid_load(node, Vector6d::Zero(), G);
 
             // Tip (X=1) -> base (X=0).
             const Matrix6d co_adg = local.Adginv.transpose();
