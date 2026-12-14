@@ -218,7 +218,11 @@ and the papers:
   of strain-based dynamic model for hybrid soft-rigid robots", *The
   International Journal of Robotics Research* 45(1):128–158, 2026.
   [doi:10.1177/02783649251346209](https://doi.org/10.1177/02783649251346209)
-
+- A. T. Mathew, A. Peringal, D. Caradonna, F. A. Izzati, V. Lebastard,
+  F. Boyer, F. Renda, "Contact mechanics of highly deformable and dynamic
+  robots via strain-based modeling", arXiv preprint arXiv:2612.15202, 2026.
+  [arXiv:2612.15202](https://arxiv.org/abs/2612.15202)
+  
 <details>
 <summary>BibTeX</summary>
 
@@ -243,6 +247,17 @@ and the papers:
   pages   = {128--158},
   year    = {2026},
   doi     = {10.1177/02783649251346209}
+}
+
+@misc{mathew2026contact,
+  author        = {Mathew, Anup Teejo and Peringal, Anees and Caradonna, Daniele and Izzati, Fathinah Asma and Lebastard, Vincent and Boyer, Frederic and Renda, Federico},
+  title         = {Contact Mechanics of Highly Deformable and Dynamic Robots via Strain-Based Modeling},
+  year          = {2026},
+  eprint        = {2612.15202},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  doi           = {10.48550/arXiv.2612.15202},
+  url           = {https://arxiv.org/abs/2612.15202}
 }
 ```
 

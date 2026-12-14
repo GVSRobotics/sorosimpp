@@ -43,3 +43,18 @@ references:
     end: 158
     year: 2026
     doi: 10.1177/02783649251346209
+  - type: article
+    title: "Contact Mechanics of Highly Deformable and Dynamic Robots via Strain-Based Modeling"
+    authors:
+      - {given-names: Anup Teejo, family-names: Mathew}
+      - {given-names: Anees, family-names: Peringal}
+      - {given-names: Daniele, family-names: Caradonna}
+      - {given-names: Fathinah Asma, family-names: Izzati}
+      - {given-names: Vincent, family-names: Lebastard}
+      - {given-names: Frederic, family-names: Boyer}
+      - {given-names: Federico, family-names: Renda}
+    status: preprint
+    year: 2026
+    month: 12
+    url: "https://arxiv.org/abs/2612.15202"
+    doi: 10.48550/arXiv.2612.15202
