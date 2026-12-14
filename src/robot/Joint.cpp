@@ -107,8 +107,7 @@ namespace
         if(theta <= THETA_THRESHOLD)
         {
             const double theta_p2 = theta*theta;
-            const double theta_p3 = theta_p2*theta;
-            g = Matrix4d::Identity() + Omega_hat + (0.5 - theta_p2/24.0)*Omega_hat_p2 + (ONE_6TH - theta_p3/120.0)*Omega_hat_p3;
+            g = Matrix4d::Identity() + Omega_hat + (0.5 - theta_p2/24.0)*Omega_hat_p2 + (ONE_6TH - theta_p2/120.0)*Omega_hat_p3;
         }
         else
         {
